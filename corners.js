@@ -14,11 +14,11 @@ const LIGAS = {
   'fra.1': ['Ligue 1', 'Francia', '🇫🇷'], 'fra.2': ['Ligue 2', 'Francia', '🇫🇷'], 'por.1': ['Liga Portugal', 'Portugal', '🇵🇹'],
   'tur.1': ['Süper Lig', 'Turquía', '🇹🇷'], 'gre.1': ['Super League', 'Grecia', '🇬🇷'],
   'mex.1': ['Liga MX', 'México', '🇲🇽'], 'usa.1': ['MLS', 'EE. UU.', '🇺🇸'], 'bra.1': ['Brasileirão', 'Brasil', '🇧🇷'], 'bra.2': ['Série B', 'Brasil', '🇧🇷'],
-  'arg.1': ['Liga Profesional', 'Argentina', '🇦🇷'], 'col.1': ['Primera A', 'Colombia', '🇨🇴'], 'ecu.1': ['LigaPro', 'Ecuador', '🇪🇨'], 'chi.1': ['Primera', 'Chile', '🇨🇱'], 'per.1': ['Liga 1', 'Perú', '🇵🇪'],
+  'arg.1': ['Liga Profesional', 'Argentina', '🇦🇷'], 'ind.1': ['Superliga', 'India', '🇮🇳'], 'aus.1': ['A-League', 'Australia', '🇦🇺'], 'ksa.1': ['Liga Saudí', 'Arabia Saudita', '🇸🇦'], 'chn.1': ['Superliga', 'China', '🇨🇳'], 'usa.usl.l1': ['USL League One', 'EE. UU.', '🇺🇸'], 'par.1': ['Primera', 'Paraguay', '🇵🇾'], 'col.1': ['Primera A', 'Colombia', '🇨🇴'], 'ecu.1': ['LigaPro', 'Ecuador', '🇪🇨'], 'chi.1': ['Primera', 'Chile', '🇨🇱'], 'per.1': ['Liga 1', 'Perú', '🇵🇪'],
   'uefa.champions': ['Champions League', 'Europa', '🇪🇺'], 'uefa.europa': ['Europa League', 'Europa', '🇪🇺'], 'uefa.europa.conf': ['Conference League', 'Europa', '🇪🇺'],
   'conmebol.libertadores': ['Libertadores', 'Sudamérica', '🌎'], 'conmebol.sudamericana': ['Sudamericana', 'Sudamérica', '🌎']
 };
-const CAL = l => /^(nor|swe|arg|bra|col|ecu|usa|chi|per|conmebol)\./.test(l);
+const CAL = l => /^(nor|swe|arg|bra|col|ecu|usa|chi|per|chn|par|conmebol)\./.test(l);
 const ymd = d => d.toISOString().slice(0, 10).replace(/-/g, '');
 const now = new Date(), ecu = new Date(now - 5 * 3600e3);
 const season = (l, d) => CAL(l) ? d.slice(0, 4) : (d.slice(5, 7) >= '07' ? d.slice(0, 4) : String(+d.slice(0, 4) - 1));

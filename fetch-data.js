@@ -50,6 +50,12 @@ const LEAGUES = [
   {id:'eerste', name:'Eerste Divisie (Holanda 2)', espn:'ned.2', primary:'espn'},
   {id:'chile', name:'Primera División (Chile)', espn:'chi.1', primary:'espn'},
   {id:'peru', name:'Liga 1 (Perú)', espn:'per.1', primary:'espn'},
+  {id:'india', name:'Superliga (India)', espn:'ind.1', primary:'espn'},
+  {id:'australia', name:'A-League (Australia)', espn:'aus.1', primary:'espn'},
+  {id:'saudi', name:'Liga Saudí (Arabia Saudita)', espn:'ksa.1', primary:'espn'},
+  {id:'china', name:'Superliga (China)', espn:'chn.1', primary:'espn'},
+  {id:'usl1', name:'USL League One (EE. UU. 3)', espn:'usa.usl.l1', primary:'espn'},
+  {id:'paraguay', name:'Primera División (Paraguay)', espn:'par.1', primary:'espn'},
   // v48 · selecciones: 18 meses de partidos para medir la forma de cada selección
   {id:'selamist', name:'Amistosos internacionales', espn:'fifa.friendly', primary:'espn', cup:1, nat:1},
   {id:'wcqsa', name:'Eliminatorias Sudamérica', espn:'fifa.worldq.conmebol', primary:'espn', cup:1, nat:1},
@@ -112,7 +118,7 @@ let lastFd = 0, fdDead = !FD_KEY;
 
 function seasonYear(id){
   const now = new Date(), y = now.getUTCFullYear();
-  return ['norway','sweden','chile','peru','bra','bra2','ecuador','lib','sud','arg','col','mex','mls','copaecu','supecu','cdb','supbra','paulista','carioca','mineiro','gaucho','copaarg','suparg','tdcarg','copacol','supcol','ccmx','usopen','leaguescup','concachamp','recopa'].includes(id) ? y : (now.getUTCMonth()>=6 ? y : y-1);
+  return ['china','usl1','paraguay','norway','sweden','chile','peru','bra','bra2','ecuador','lib','sud','arg','col','mex','mls','copaecu','supecu','cdb','supbra','paulista','carioca','mineiro','gaucho','copaarg','suparg','tdcarg','copacol','supcol','ccmx','usopen','leaguescup','concachamp','recopa'].includes(id) ? y : (now.getUTCMonth()>=6 ? y : y-1);
 }
 async function getJson(url, headers){
   const r = await fetch(url, {headers: headers || {}});
