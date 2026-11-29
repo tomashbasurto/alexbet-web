@@ -54,7 +54,7 @@ const pool = async (arr, n, fn) => { for (let i = 0; i < arr.length; i += n) awa
       b.split('~AA÷').slice(1).forEach(rec => { const id = rec.slice(0, 8), f = parse('AA÷' + rec);
         const ts = +f.AD * 1000;
         if (f.AB === '3') { C[id] = Object.assign(C[id] || {}, {lid: L[2], ts, h: f.AE, a: f.AF}); }
-        else if (f.AB === '1' && ts > Date.now()) up.push({id, lid: L[2], ts, h: f.AE, a: f.AF, hl: f.OA ? 'https://www.flashscore.com/res/image/data/' + f.OA : '', al: f.OB ? 'https://www.flashscore.com/res/image/data/' + f.OB : ''}); });
+        else if (f.AB === '1' && ts > Date.now() && !up.some(x => x.id === id)) up.push({id, lid: L[2], ts, h: f.AE, a: f.AF, hl: f.OA ? 'https://www.flashscore.com/res/image/data/' + f.OA : '', al: f.OB ? 'https://www.flashscore.com/res/image/data/' + f.OB : ''}); });
     });
   }
   // 2) historial de cada equipo (últimos partidos de liga) desde el H2H de cada partido próximo
