@@ -1,25 +1,19 @@
 const UA='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36';
-const G=async(u,h={})=>{ try{ const r=await fetch(u,{headers:{'user-agent':UA,'accept':'application/json,text/plain,*/*',...h}}); const t=await r.text(); return {s:r.status,t}; }catch(e){ return {s:'ERR',t:e.message}; } };
-const show=(n,x,re)=>{ const m=re? (x.t.match(re)||[]).slice(0,5).join(' || ') : x.t.slice(0,250); console.log('##',n,x.s,x.t.length,'::',m.replace(/\s+/g,' ').slice(0,700)); };
+const G=async(u,h={})=>{ try{ const r=await fetch(u,{headers:{'user-agent':UA,'accept':'*/*',...h}}); const t=await r.text(); return {s:r.status,t}; }catch(e){ return {s:'ERR',t:e.message}; } };
 (async()=>{
- // 365Scores
- let x=await G('https://webws.365scores.com/web/search/?langId=14&query=segunda%20rfef&appTypeId=5'); show('365 search',x,/"id":\d+,"countryId":\d+,"sportId":1,"name":"[^"]+"/g);
- x=await G('https://webws.365scores.com/web/competitions/?appTypeId=5&langId=14&sports=1&countries=2'); show('365 comps ESP',x,/"id":\d+,"countryId":\d+,"sportId":1,"name":"[^"]*(RFEF|Federa|Segunda)[^"]*"/g);
- // LiveScore
- x=await G('https://prod-public-api.livescore.com/v1/api/app/date/soccer/20261129/-5?MD=1'); show('livescore fecha',x,/"Snm":"[^"]*(RFEF|Federa|Segunda)[^"]*"/g);
- // Flashscore
- x=await G('https://www.flashscore.com/x/feed/f_1_0_3_en_1',{'x-fsign':'SW9D1eZo'}); show('flashscore feed',x);
- x=await G('https://global.flashscore.ninja/2/x/feed/f_1_0_3_en_1',{'x-fsign':'SW9D1eZo'}); show('flashscore ninja',x);
- // API-Football (necesita clave)
- x=await G('https://v3.football.api-sports.io/status'); show('api-football',x);
- // FootyStats
- x=await G('https://api.football-data-api.com/league-list?key=example'); show('footystats ejemplo',x);
- // football-data.co.uk (CSV con córners)
- x=await G('https://www.football-data.co.uk/mmz4281/2627/SP2.csv'); show('fd.co.uk SP2',x);
- x=await G('https://www.football-data.co.uk/new/ARG.csv'); show('fd.co.uk ARG',x);
- // Sofascore por otro dominio
- x=await G('https://api.sofascore.app/api/v1/sport/football/scheduled-events/2026-11-29'); show('sofascore app',x);
- x=await G('https://www.sofascore.com/api/v1/sport/football/scheduled-events/2026-11-29',{'referer':'https://www.sofascore.com/'}); show('sofascore web',x);
- // Besoccer
- x=await G('https://www.besoccer.com/competition/table/segunda_division_rfef'); show('besoccer',x,/[Cc]orner[^<]{0,80}/g);
+ // LiveScore: partidos de ayer de Segunda RFEF
+ const d=await G('https://prod-public-api.livescore.com/v1/api/app/date/soccer/20261122/-5?MD=1'); const j=JSON.parse(d.t);
+ const st=(j.Stages||[]).filter(s=>/Segunda Division RFEF/.test(s.Snm)); console.log('LS grupos',st.length);
+ const ev=st.flatMap(s=>s.Events||[]).filter(e=>e.Eps==='FT'); console.log('LS terminados',ev.length, ev[0]&&(ev[0].Eid+' '+ev[0].T1[0].Nm+'-'+ev[0].T2[0].Nm));
+ if(ev[0]) for(const u of [`https://prod-public-api.livescore.com/v1/api/app/statistics/soccer/${ev[0].Eid}`,`https://prod-public-api.livescore.com/v1/api/app/scoreboard/soccer/${ev[0].Eid}?locale=en`,`https://prod-cdn-public-api.livescore.com/v1/api/app/statistics/soccer/${ev[0].Eid}`]){ const x=await G(u); console.log('LS',u.split('/app/')[1],x.s,x.t.length,(x.t.match(/.{0,40}[Cc]orner.{0,120}/)||[x.t.slice(0,200)])[0]); }
+ // Flashscore: día con ligas españolas
+ const H={'x-fsign':'SW9D1eZo'};
+ const f=await G('https://global.flashscore.ninja/2/x/feed/f_1_-7_3_en_1',H);
+ const blocks=f.t.split('~ZA÷').filter(b=>/^SPAIN: (Segunda|Primera) (RFEF|Federaci)/i.test(b)||/^SPAIN: (Segunda Federaci|Primera Federaci|Segunda RFEF)/i.test(b));
+ console.log('FS bloques España baja', blocks.length, blocks.map(b=>b.split('¬')[0]).slice(0,6).join(' | '));
+ const ids=blocks.flatMap(b=>(b.match(/~AA÷([A-Za-z0-9]{8})/g)||[]).map(x=>x.slice(4)));
+ console.log('FS ids',ids.length);
+ if(ids[0]) for(const u of [`https://global.flashscore.ninja/2/x/feed/df_st_1_${ids[0]}`,`https://www.flashscore.com/x/feed/df_st_1_${ids[0]}`]){ const x=await G(u,H); console.log('FS stats',x.s,x.t.length,(x.t.match(/.{0,40}Corner.{0,80}/)||[x.t.slice(0,200)])[0]); }
+ // 365Scores búsqueda en español
+ const s=await G('https://webws.365scores.com/web/search/?langId=29&query=rfef&appTypeId=5&userCountryId=1'); console.log('365',s.s,s.t.slice(0,400));
 })();
