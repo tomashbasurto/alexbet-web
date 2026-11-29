@@ -3299,7 +3299,7 @@ function mhOpen(i){
   const c = MH_REG[i]; if(!c) return;
   mh = {ctx:c, tab:'stats', data:null, loading:true, err:'', player:null, evId:null};
   mhRender();
-  document.getElementById('home').classList.add('hide'); document.getElementById('detail').classList.add('show'); window.scrollTo(0,0);
+  homeHide(); document.getElementById('detail').classList.add('show'); window.scrollTo(0,0);
   mhFetch();
 }
 async function mhFetch(){
@@ -3779,7 +3779,7 @@ function usOpen(sp, id, keep){
   document.getElementById('detailContent').innerHTML = html; abOddsLast();
   dtSec(LS.get('ab_dtsec','p'), true); pbSetUS(sp, g);
   usxInit(sp, g);
-  document.getElementById('home').classList.add('hide');
+  homeHide();
   document.getElementById('detail').classList.add('show');
   if(!keep){ window.scrollTo(0,0); usOpenCur = {sp,id}; Promise.all([rsUsStats(sp,g.h), rsUsStats(sp,g.a), rcLoad(sp,g)]).then(()=>{ if(usOpenCur && usOpenCur.id===id && document.getElementById('detail').classList.contains('show') && !ld.timer) usOpen(sp,id,true); }); if(PL[sp] && !PL[sp].t && !PL[sp].err) plLoad(sp).then(()=>{ if(usOpenCur && usOpenCur.id===id && document.getElementById('detail').classList.contains('show') && !ld.timer) usOpen(sp,id,true); }); }
 }
@@ -4620,7 +4620,7 @@ function ldOpen(kind, key){
   ld = {kind, sp: kind==='f' ? 'futbol' : sport, id:m.id, tab:'general', m, data:null, mhd:null, loading:true, err:'', timer:null};
   mh = {ctx:null, tab:'lineup', data:null, loading:false, err:'', player:null, evId:null, live:true, team:'h'};
   ldRender();
-  document.getElementById('home').classList.add('hide');
+  homeHide();
   document.getElementById('detail').classList.add('show');
   window.scrollTo(0,0);
   ldFetch();
@@ -5909,7 +5909,7 @@ function openMatch(leagueId, idx){
   `;
   document.getElementById('detailContent').innerHTML = html; abOddsLast();
   dtSec(LS.get('ab_dtsec','p'), true);
-  document.getElementById('home').classList.add('hide');
+  homeHide();
   document.getElementById('detail').classList.add('show');
   window.scrollTo(0,0);
   ulInit(league, homeName, awayName, when);
@@ -5947,11 +5947,14 @@ async function wxInit(league, h, a, when){
     box.style.display = '';
   }catch(e){}
 }
+// v75 · al volver de un partido, la lista queda donde estaba (antes regresaba arriba)
+let HOME_Y = 0;
+function homeHide(){ const el = document.getElementById('home'); if(!el.classList.contains('hide')) HOME_Y = window.scrollY; el.classList.add('hide'); }
 function goHome(){
   ldStop();
   document.getElementById('detail').classList.remove('show');
   document.getElementById('home').classList.remove('hide');
-  window.scrollTo(0,0);
+  window.scrollTo(0, HOME_Y); requestAnimationFrame(()=>window.scrollTo(0, HOME_Y));
 }
 
 // ---------- Datos reales (football-data.org) ----------
