@@ -7,6 +7,7 @@ on:
     branches: [main]
     paths:
       - 'corners.js'
+      - 'corners-fs.js'
       - '.github/workflows/corners.yml'
 permissions:
   contents: write
@@ -16,7 +17,7 @@ concurrency:
 jobs:
   corners:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -24,11 +25,13 @@ jobs:
           node-version: 22
       - name: Córners por liga y partidos próximos
         run: node corners.js
+      - name: Córners de otras ligas (Flashscore)
+        run: node corners-fs.js || echo 'Flashscore falló; se queda con ESPN'
       - name: Guardar
         run: |
           git config user.name "alexbet-bot"
           git config user.email "alexbet-bot@users.noreply.github.com"
-          git add corners.json
+          git add corners.json; [ -f fs-cache.json ] && git add fs-cache.json
           git diff --staged --quiet && exit 0
           git commit -m "Córners"
           for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done
