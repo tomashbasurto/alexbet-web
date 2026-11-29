@@ -473,7 +473,7 @@ function tnOpen(id, keep) {
     <div class="foot-note">Hora mostrada: ${TZL}. Modelo: rating Elo general y por superficie (resultados de ESPN; si no hay, ranking ${TN_TOURS[m.tour].name}) más el cara a cara; sets y juegos simulados con el saque típico del circuito. No considera lesiones ni cuotas. No garantiza el resultado.</div>`;
   document.getElementById('detailContent').innerHTML = html;
   if (!keep) {
-    document.getElementById('home').classList.add('hide');
+    homeHide();
     document.getElementById('detail').classList.add('show');
     window.scrollTo(0, 0);
   }
