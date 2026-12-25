@@ -145,6 +145,9 @@ let quitarEscucha = null;
 async function iniciar() {
   const previo = cacheLocal();
   if (previo) aplicar(previo); // abre al instante (y sin conexión) con lo último conocido
+  // v78 · si ya hay cuenta guardada, Firebase (unos 400 KB) se baja después de que la app muestre los partidos,
+  // para no competir con los datos al abrir. Sin cuenta guardada se carga enseguida (hace falta para la pantalla de inicio).
+  if (previo) await new Promise(ok => { const go = () => ok(); if ('requestIdleCallback' in window) requestIdleCallback(go, {timeout: 4000}); else setTimeout(go, 2500); });
   try {
     await cargarFirebase();
   } catch (e) {

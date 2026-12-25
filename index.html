@@ -5179,7 +5179,7 @@ function cdH2H(lid, hid, aid, gh){
   return Object.values(m).sort((x,y)=>y.ts-x.ts).slice(0,5);
 }
 function cdTable(L, hn, an, p){
-  if(!PB.S){ pbLoad(); return ''; }
+  if(!PB.S){ pbLoad(); return ''; } // la lista de partidos usa el archivo completo (una sola descarga para todos)
   const hid = pbTeamId(L.id, hn), aid = pbTeamId(L.id, an); if(!hid && !aid) return '';
   const G = id => id ? pbGames(id).map(cdN) : [], gh = G(hid), ga = G(aid), hh = hid&&aid ? cdH2H(L.id, hid, aid, pbGames(hid)) : [];
   const cnt = (list, m) => { const v = list.map(m.f).filter(x=>x!=null); return {y:v.filter(Boolean).length, n:v.length}; };
@@ -5305,12 +5305,22 @@ async function h2hFutInit(league, h, a, when){
 // v37 · Estadísticas por partido: barras de los últimos partidos con línea ajustable (datos reales de ESPN, stats-futbol.json)
 const PB_M = [{k:'Córners', f:r=>r[1]}, {k:'Remates al arco', f:r=>r[2]}, {k:'Tarjetas', f:r=>r[4]==null?null:r[4]+(r[5]||0)}, {k:'Goles', f:r=>r[0]}, {k:'Faltas', f:r=>r[6]}, {k:'Remates totales', f:r=>r[3]}, {k:'Fueras de juego', f:r=>r[8]==null?null:r[8]}];
 let PB = {S:null, loading:false, err:0, m:0, t:0, per:'L10', ln:null, hid:null, aid:null, h:'', a:'', kind:'f', sp:null, gid:null};
+// v78 · al abrir un partido no hace falta el archivo completo (370 KB): se bajan solo los 2 trozos (st/NN.json) de esos equipos
+PB.P = {ev:{}, got:new Set(), busy:new Set()};
+const pbBk = id => Math.abs(parseInt(id,10)||0) % 64;
+const pbEv = () => (PB.S && PB.S.ev) || PB.P.ev;
+const pbHas = (...ids) => !!PB.S || ids.every(id => !id || PB.P.got.has(pbBk(id)));
+function pbTeams(...ids){
+  ids.filter(Boolean).map(pbBk).filter(n=>!PB.P.got.has(n) && !PB.P.busy.has(n)).forEach(n=>{ PB.P.busy.add(n);
+    mirrorGet('st/'+n+'.json').then(j=>{ Object.assign(PB.P.ev, (j&&j.ev)||{}); PB.P.got.add(n); }).catch(()=>{ pbLoad(); })
+      .finally(()=>{ PB.P.busy.delete(n); pbRender(); }); });
+}
 async function pbLoad(){ if(PB.S || PB.loading) return; PB.loading = true; try{ PB.S = await mirrorGet('stats-futbol.json'); PB.err = 0; PBI = {}; }catch(e){ PB.err = 1; } PB.loading = false; pbRender(); if(PB.S && sport==='futbol' && (viewMode==='matches'||viewMode==='picks')) renderMatches(); }
-function pbSet(hid, aid, h, a){ Object.assign(PB, {kind:'f', hid:String(hid), aid:String(aid), h, a, m:0, t:0, per:'L10', ln:null}); if(OP_WANT && OP_WANT.h===h){ Object.assign(PB, {m:OP_WANT.m, t:OP_WANT.t, ln:OP_WANT.ln}); } OP_WANT = null; pbLoad(); pbRender(); }
+function pbSet(hid, aid, h, a){ Object.assign(PB, {kind:'f', hid:String(hid), aid:String(aid), h, a, m:0, t:0, per:'L10', ln:null}); if(OP_WANT && OP_WANT.h===h){ Object.assign(PB, {m:OP_WANT.m, t:OP_WANT.t, ln:OP_WANT.ln}); } OP_WANT = null; if(!PB.S) pbTeams(PB.hid, PB.aid); pbRender(); }
 // v37.4 · lo mismo para NBA, NCAA, MLB y NHL con los calendarios de ESPN (puntos, goles o carreras)
 function pbSetUS(sp, g){ const same = PB.kind==='us' && PB.gid===g.id; Object.assign(PB, {kind:'us', sp, gid:g.id, hid:String(g.h.id), aid:String(g.a.id), h:g.h.name, a:g.a.name}); if(!same) Object.assign(PB, {m:0, t:0, per:'L10', ln:null}); if(OP_WANT && OP_WANT.gid===g.id){ Object.assign(PB, {t:OP_WANT.t, ln:OP_WANT.ln}); OP_WANT = null; } pbRender(); }
 function pbGames(id){
-  const E = (PB.S && PB.S.ev) || {}, out = [];
+  const E = pbEv(), out = [];
   for(const [eid, r] of Object.entries(E)){ const home = String(r[2])===id; if(!home && String(r[3])!==id) continue;
     out.push({id:eid, ts:r[0], lid:r[1], slug:r[8] || (SRC[r[1]]||{}).espn, home, opp:home?r[5]:r[4], oppId:String(home?r[3]:r[2]), us:home?r[6]:r[7], them:home?r[7]:r[6], hn:r[4], an:r[5], gh:r[6][0], ga:r[7][0]}); }
   return out.sort((x,y)=>y.ts-x.ts);
@@ -5371,7 +5381,8 @@ function pbSrc(){
     const pts = usPts(sp), sd = pts ? Math.max(pbSd(G.slice(0,20).map(x=>x.v))||0, Math.sqrt(lam)) : 0;
     return {G, lam, label:unit, markets:null, prob: ln => pts ? 1-pbNorm((ln-lam)/sd) : pbPois(lam, ln)};
   }
-  if(!PB.S) return {wait: PB.err ? 'No pude cargar las estadísticas. <a href="#" onclick="PB.err=0;pbLoad();return false;" style="color:var(--accent)">Reintentar</a>' : 'Cargando estadísticas…'};
+  if(!PB.S && PB.hid && PB.aid && !pbHas(PB.hid, PB.aid)){ pbTeams(PB.hid, PB.aid); return {wait:'Cargando estadísticas…'}; }
+  if(!PB.S && !(PB.hid && PB.aid)) return {wait: PB.err ? 'No pude cargar las estadísticas. <a href="#" onclick="PB.err=0;pbLoad();return false;" style="color:var(--accent)">Reintentar</a>' : 'Cargando estadísticas…'};
   const M = PB_M[PB.m], f = M.f, mk = (g, v) => ({id:g.id, ts:g.ts, v, opp:g.opp, oppId:g.oppId, ctx:{sp:'futbol', lid:g.lid, slug:g.slug, fid:'e'+g.id, date:new Date(g.ts).toISOString().slice(0,10), h:g.hn, a:g.an, score:`${g.gh}-${g.ga}`, lname:''}});
   let G, lam;
   if(both){
@@ -5548,7 +5559,7 @@ function pjGamesOf(ti){
       url:`${US_API}/site/v2/sports/${US[sp].path}/summary?event=${m.id}`,
       ctx:{sp, id:m.id, date:m.date, h:m.home?me:m.opp, a:m.home?m.opp:me, score:m.home?`${m.us}-${m.them}`:`${m.them}-${m.us}`, lname:US[sp].name, from:{kind:'us', sp, id:PB.gid}}}));
   }
-  if(!PB.S) return null;
+  if(!PB.S && !pbHas(id)){ pbTeams(id); return null; }
   return pbGames(id).slice(0,20).map(g=>{ const slug = g.slug; return {id:g.id, ts:g.ts, side:g.home?'h':'a', opp:g.opp, oppId:g.oppId,
     url: slug ? `${ESPN_BASE}/${slug}/summary?event=${g.id}` : null,
     ctx:{sp:'futbol', lid:g.lid, slug, fid:'e'+g.id, date:new Date(g.ts).toISOString().slice(0,10), h:g.hn, a:g.an, score:`${g.gh}-${g.ga}`, lname:'', from:curFixture?{kind:'f', lid:curFixture.lid, idx:curFixture.idx}:null}}; }).filter(g=>g.url);

@@ -130,6 +130,11 @@ const ymd = d => d.toISOString().slice(0, 10).replace(/-/g, '');
   for (const [id, r] of Object.entries(S.ev)) if (r[0] < lim) delete S.ev[id];
   S.t = Date.now(); S.keys = ['goles', 'corners', 'tirosArco', 'tiros', 'amarillas', 'rojas', 'faltas', 'posesion', 'fuerasDeJuego'];
   fs.writeFileSync(FILE, JSON.stringify(S));
+  // v78 · además, partido a partido repartido en 64 archivos por equipo (st/NN.json): al abrir un partido la app baja solo los 2 que necesita (~15 KB en vez de 370 KB)
+  const NB = 64, B = Array.from({length: NB}, () => ({}));
+  for (const [id, r] of Object.entries(S.ev)) [r[2], r[3]].forEach(t => { const n = Math.abs(parseInt(t, 10) || 0) % NB; B[n][id] = r; });
+  fs.mkdirSync('st', {recursive: true});
+  B.forEach((ev, n) => fs.writeFileSync(`st/${n}.json`, JSON.stringify({t: S.t, ev})));
   console.log(`Partidos nuevos: ${ok} (sin estadísticas: ${sinStats}) · total guardados: ${Object.keys(S.ev).length}`);
   console.log('Nombres de estadísticas vistos:', [...names].join(', '));
 })().catch(e => { console.error(e); process.exit(1); });
