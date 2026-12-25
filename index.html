@@ -2529,11 +2529,18 @@ function cupIdle(sl, h0, h1){
   const a = Date.now()+h0*3600e3, b = Date.now()+h1*3600e3;
   return !d.fx.some(f=>{ const t = Date.parse(f.d+':00Z'); return t>=a && t<=b; });
 }
+// v77 · en vivo: solo se consultan las ligas que tienen un partido entre 4 h antes y 2 h después de ahora
+// (antes se pedían las ~45 ligas cada minuto). Si no hay calendario guardado de esa liga, se consulta igual.
+function lgIdle(sl, h0, h1){
+  const d = LS.get('ab_fx_'+sl.id, null); if(!d || !d.fx || !d.fx.length) return false;
+  const a = Date.now()+h0*3600e3, b = Date.now()+h1*3600e3;
+  return !d.fx.some(f=>{ const t = Date.parse(f.d+':00Z'); return t>=a && t<=b; });
+}
 async function liveFetch(){
   if(liveBusy) return; liveBusy = true;
   const list = [], soon = [], done = []; let fail = 0, total = 0, lastErr = '';
   await Promise.all(STATIC_LEAGUES.map(async sl=>{
-    const cfg = SRC[sl.id]; if(!cfg || !cfg.espn || cupIdle(sl, -6, 30)) return; total++;
+    const cfg = SRC[sl.id]; if(!cfg || !cfg.espn || cupIdle(sl, -6, 30) || lgIdle(sl, -4, 2)) return; total++;
     try{
       const j = await webGet(`${ESPN_BASE}/${cfg.espn}/scoreboard`);
       for(const ev of (j.events||[])){
@@ -2708,6 +2715,7 @@ let logosBusy = false, LOGO_STATUS = '';
 async function logosLoad(force){
   if(logosBusy) return;
   if(!force && LG().lg && Object.keys(LG().map).length > 100 && Date.now()-LG().t < 7*864e5) return;
+  if(!force && Date.now()-LS.get('ab_last',0) < 12*3600e3 && Object.keys(LG().map).length > 100) return; // v77: ya vinieron con datos.json
   logosBusy = true;
   const slugs = [...new Set(Object.values(SRC).map(c=>c.espn).filter(Boolean))], urls = slugs.map(sl=>`${ESPN_BASE}/${sl}/teams`);
   urls.push(`${US_API}/site/v2/sports/basketball/nba/teams`, `${US_API}/site/v2/sports/baseball/mlb/teams`);
@@ -2747,7 +2755,14 @@ let usLiveTimer = null, usLiveBusy = false;
 const US_API = 'https://site.api.espn.com/apis';
 // Espejo en nuestro servidor (GitHub Actions cada 10 min) por si el celular no logra conectar con ESPN.
 const MIRROR = 'https://tomashbasurto.github.io/alexbet-web/';
-async function mirrorGet(name){ return webGet(MIRROR+name+'?t='+Math.floor(Date.now()/120000)); }
+// v77 · los archivos del espejo se piden sin "?t=" y con revalidación (si no cambiaron, el servidor responde 304 sin volver a mandarlos)
+// y se recuerdan 3 min en la sesión para no pedir dos veces lo mismo al moverse por la app.
+const MG = {};
+async function mirrorFetch(name){ const r = await fetch(MIRROR+name, {cache:'no-cache'}); if(!r.ok){ const e = new Error('Error HTTP '+r.status); e.status = r.status; throw e; } return r.json(); }
+function mirrorGet(name){
+  const c = MG[name]; if(c && Date.now()-c.t < 180e3) return c.p;
+  const p = mirrorFetch(name); MG[name] = {t:Date.now(), p}; p.catch(()=>{ if(MG[name] && MG[name].p===p) delete MG[name]; }); return p;
+}
 
 function normCdf(x){
   const t = 1/(1+0.2316419*Math.abs(x)), d = 0.3989423*Math.exp(-x*x/2);
@@ -6136,7 +6151,7 @@ function eulMap(url){
   return '';
 }
 async function webGet(url, asText){
-  { const em = eulMap(url); if(em!=null){ if(!em) return asText ? '' : {events:[]}; const r = await fetch(MIRROR+em+'?t='+Math.floor(Date.now()/300000)); if(!r.ok){ const e = new Error('Error HTTP '+r.status); e.status = r.status; throw e; } return asText ? r.text() : r.json(); } }
+  { const em = eulMap(url); if(em!=null){ if(!em) return asText ? '' : {events:[]}; const r = await fetch(MIRROR+em, {cache:'no-cache'}); if(!r.ok){ const e = new Error('Error HTTP '+r.status); e.status = r.status; throw e; } return asText ? r.text() : r.json(); } }
   let r;
   try{ r = /:\/\/site\.api\.espn\.com\//.test(url) ? await espnGet(url) : await fetch(url); }
   catch(e){
@@ -6375,14 +6390,14 @@ async function scorersWorker(log){
 const DATA_URL = 'https://tomashbasurto.github.io/alexbet-web/datos.json';
 async function loadRemote(log){
   try{
-    const j = await webGet(DATA_URL+'?t='+Date.now());
+    const j = await mirrorFetch('datos.json');
     if(!j || !j.fx || !Object.keys(j.fx).length) throw new Error('el archivo de datos está vacío (ejecuta la acción "Actualizar datos" en GitHub)');
     STATIC_LEAGUES.forEach(sl=>{
       if(j.fx[sl.id]) LS.set('ab_fx_'+sl.id, j.fx[sl.id]);
       if(j.sc && j.sc[sl.id]) LS.set('ab_sc_'+sl.id, j.sc[sl.id]);
     });
     LS.set('ab_stats', Object.assign(LS.get('ab_stats',{}), j.stats||{}));
-    if(j.logos){ Object.keys(j.logos).forEach(n=>noteLogo(n, j.logos[n])); if(j.logosLg) Object.entries(j.logosLg).forEach(([sl,L])=>Object.keys(L).forEach(n=>noteLogo(n, L[n], sl))); if(j.teamsLg){ TEAMS_LG = j.teamsLg; LS.set('ab_teamslg', j.teamsLg); PBI = {}; } lgSave(); }
+    if(j.logos){ LG().t = Date.now(); Object.keys(j.logos).forEach(n=>noteLogo(n, j.logos[n])); if(j.logosLg) Object.entries(j.logosLg).forEach(([sl,L])=>Object.keys(L).forEach(n=>noteLogo(n, L[n], sl))); if(j.teamsLg){ TEAMS_LG = j.teamsLg; LS.set('ab_teamslg', j.teamsLg); PBI = {}; } lgSave(); }
     log.push({name:'Datos del servidor', ok:true, msg:`${Object.keys(j.fx).length} ligas · generados ${ago(j.t)}`});
     (j.log||[]).filter(l=>!l.ok).forEach(l=>log.push({name:'Servidor · '+l.name, ok:false, msg:l.msg}));
     return j;
