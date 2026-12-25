@@ -1,0 +1,48 @@
+{
+  "hosting": {
+    "site": "alexbetpro",
+    "public": ".",
+    "ignore": [
+      "firebase.json",
+      "firestore.rules",
+      "**/.*",
+      "**/node_modules/**",
+      "fetch-data.js",
+      "alerts.js",
+      "resumen.js",
+      "alerts-seen.json",
+      "tenis-elo.js",
+      "historial.js",
+      "push-send.js",
+      "push-prueba.js",
+      "equipos.js",
+      "escudos.js",
+      "calibracion.js",
+      "facebook.js",
+      "fb-out/**",
+      "node_modules/**",
+      "escudos/**",
+      "eul/**",
+      "fb-promo/**",
+      "tools/**",
+      "**/*.json",
+      "**/*.mp4",
+      "**/*.md",
+      "prueba/**"
+    ],
+    "headers": [
+      {
+        "source": "**/*.@(html|js|webmanifest)",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      }
+    ]
+  },
+  "firestore": {
+    "rules": "firestore.rules"
+  }
+}
