@@ -41,7 +41,7 @@ const mean = a => a.length ? a.reduce((s, x) => s + x, 0) / a.length : 0;
       const c = e.competitions[0]; if (!c || seen.has(e.id)) return; seen.add(e.id);
       const T = {}; c.competitors.forEach(t => { const st = {}; (t.statistics || []).forEach(s => st[s.name] = s.displayValue);
         const nv = k => st[k] != null && st[k] !== '' && !isNaN(+st[k]) ? +st[k] : null;
-        T[t.homeAway] = {n: t.team.displayName, id: t.team.id, logo: t.team.logo || '', c: nv('wonCorners'), f: nv('foulsCommitted'), s: nv('totalShots'), t: nv('shotsOnTarget') != null ? nv('shotsOnTarget') : nv('shotsOnGoal')}; });
+        T[t.homeAway] = {n: t.team.displayName, id: t.team.id, logo: t.team.logo || '', c: nv('wonCorners'), f: nv('foulsCommitted'), s: nv('totalShots'), t: nv('shotsOnTarget') != null ? nv('shotsOnTarget') : nv('shotsOnGoal'), y: nv('yellowCards') == null ? null : nv('yellowCards') + (nv('redCards') || 0), o: nv('offsides'), g: t.score != null && t.score !== '' && !isNaN(+t.score) ? +t.score : null}; });
       if (!T.home || !T.away) return;
       const st = c.status.type.state;
       if (st === 'post' && T.home.c != null && T.away.c != null && T.home.c + T.away.c > 0) games.push({lid, d: e.date.slice(0, 10), h: T.home, a: T.away, hc: T.home.c, ac: T.away.c});
@@ -85,19 +85,20 @@ const mean = a => a.length ? a.reduce((s, x) => s + x, 0) / a.length : 0;
   console.log(ligas.slice(0, 8).map(l => `${l.rank}. ${l.nombre} (${l.pais}) ${l.avg}`).join(' | '));
   // v84 · el mismo análisis para faltas, remates totales y remates al arco (mercados.json)
   all.sort((x, y) => x.d < y.d ? -1 : 1);
-  const MK = {fo: {k: 'f', nombre: 'Faltas', L: [22.5, 24.5, 26.5, 28.5]}, sh: {k: 's', nombre: 'Remates totales', L: [24.5, 26.5, 28.5, 30.5]}, so: {k: 't', nombre: 'Remates al arco', L: [7.5, 8.5, 9.5, 10.5]}};
+  const MK = {fo: {k: 'f', nombre: 'Faltas', L: [22.5, 24.5, 26.5, 28.5]}, sh: {k: 's', nombre: 'Remates totales', L: [24.5, 26.5, 28.5, 30.5]}, so: {k: 't', nombre: 'Remates al arco', L: [7.5, 8.5, 9.5, 10.5]}, ca: {k: 'y', nombre: 'Tarjetas', L: [3.5, 4.5, 5.5, 6.5], z: true}, of: {k: 'o', nombre: 'Fueras de juego', L: [2.5, 3.5, 4.5, 5.5], z: true}, go: {k: 'g', nombre: 'Goles', L: [1.5, 2.5, 3.5, 4.5], z: true, ln: [0.5, 1.5, 2.5, 3.5, 4.5]}};
   const M = {upd: Date.now(), nota: 'Estadísticas por partido de ESPN. Ranking: temporada actual, mínimo 40 partidos.'};
   for (const [mk, cfg] of Object.entries(MK)) {
-    const k = cfg.k, G = all.filter(g => g.h[k] != null && g.a[k] != null && g.h[k] + g.a[k] > 0).map(g => ({lid: g.lid, d: g.d, h: g.h, a: g.a, hc: g.h[k], ac: g.a[k]}));
+    const k = cfg.k, G = all.filter(g => g.h[k] != null && g.a[k] != null && (cfg.z ? (g.h.s || 0) + (g.a.s || 0) > 0 : g.h[k] + g.a[k] > 0)).map(g => ({lid: g.lid, d: g.d, h: g.h, a: g.a, hc: g.h[k], ac: g.a[k]}));
     // dispersión real dentro de cada liga (varianza / media del total), para que el % salga calibrado
     const rat = []; for (const lid of lids) { const v = G.filter(g => g.lid === lid).map(g => g.hc + g.ac); if (v.length < 60) continue; const m = mean(v), va = mean(v.map(x => (x - m) ** 2)); rat.push(va / m); }
     const disp = rat.length ? +Math.max(1, mean(rat) * 0.85).toFixed(2) : 1.4; // ~15% de la varianza la explica el modelo
-    const pO = (L, lam) => 1 - nc((L - lam) / Math.sqrt(disp * lam));
+    const pO = cfg.z ? (L, lam) => { const r = disp > 1.02 ? lam / (disp - 1) : 1e6; let c = 0, p = Math.pow(r / (r + lam), r); for (let x = 0; x <= Math.floor(L); x++) { c += p; p *= (x + r) / (x + 1) * (lam / (r + lam)); } return 1 - c; } : (L, lam) => 1 - nc((L - lam) / Math.sqrt(disp * lam));
     const lg2 = [];
     for (const lid of lids) {
       const v = G.filter(g => g.lid === lid && season(lid, g.d) === curSeason(lid)).map(g => g.hc + g.ac); if (v.length < 40) continue;
       const pct = L => Math.round(v.filter(x => x > L).length / v.length * 100);
-      lg2.push({lid, nombre: LIGAS[lid][0], pais: LIGAS[lid][1], flag: LIGAS[lid][2], temp: curSeason(lid), n: v.length, avg: +mean(v).toFixed(2), o: cfg.L.map(L => [L, pct(L)])});
+      const cu = G.filter(g => g.lid === lid && season(lid, g.d) === curSeason(lid));
+      lg2.push({lid, nombre: LIGAS[lid][0], pais: LIGAS[lid][1], flag: LIGAS[lid][2], temp: curSeason(lid), n: v.length, avg: +mean(v).toFixed(2), o: cfg.L.map(L => [L, pct(L)]), ...(mk === 'go' ? {btts: Math.round(cu.filter(g => g.hc > 0 && g.ac > 0).length / cu.length * 100)} : {})});
     }
     lg2.sort((a, b) => b.avg - a.avg); lg2.forEach((l, i) => l.rank = i + 1);
     const pr = [];
@@ -116,7 +117,7 @@ const mean = a => a.length ? a.reduce((s, x) => s + x, 0) / a.length : 0;
     const cal = Object.entries(bk).filter(([, v]) => v[0] >= 30).map(([b, v]) => [Math.round(v[1] / v[0] * 100), Math.round(v[2] / v[0] * 100), v[0]]);
     up.forEach(u => {
       const r = model(u.lid, u.h.id, u.a.id); if (!r) return;
-      const c = Math.floor(r.lam) + 0.5, lines = [c - 2, c - 1, c, c + 1, c + 2].filter(x => x > 0).map(L => [L, Math.round(pO(L, r.lam) * 100)]);
+      const c = Math.floor(r.lam) + 0.5, lines = (cfg.ln || [c - 2, c - 1, c, c + 1, c + 2]).filter(x => x > 0).map(L => [L, Math.round(pO(L, r.lam) * 100)]);
       pr.push({lid: u.lid, gid: u.gid, ts: u.ts, h: u.h.n, a: u.a.n, hl: u.h.logo, al: u.a.logo, lam: +r.lam.toFixed(2), lgm: +r.lgm.toFixed(2), eh: +r.eh.toFixed(1), ea: +r.ea.toFixed(1),
         hf: +mean(r.H.map(g => g.hc)).toFixed(1), hc: +mean(r.H.map(g => g.ac)).toFixed(1), af: +mean(r.A.map(g => g.ac)).toFixed(1), ac: +mean(r.A.map(g => g.hc)).toFixed(1),
         hv: r.H.map(g => g.hc + g.ac), av: r.A.map(g => g.hc + g.ac), lines});
