@@ -85,7 +85,7 @@ const mean = a => a.length ? a.reduce((s, x) => s + x, 0) / a.length : 0;
   console.log(ligas.slice(0, 8).map(l => `${l.rank}. ${l.nombre} (${l.pais}) ${l.avg}`).join(' | '));
   // v84 · el mismo análisis para faltas, remates totales y remates al arco (mercados.json)
   all.sort((x, y) => x.d < y.d ? -1 : 1);
-  const MK = {fo: {k: 'f', nombre: 'Faltas', L: [20.5, 22.5, 24.5, 26.5]}, sh: {k: 's', nombre: 'Remates totales', L: [20.5, 22.5, 24.5, 26.5]}, so: {k: 't', nombre: 'Remates al arco', L: [6.5, 7.5, 8.5, 9.5]}};
+  const MK = {fo: {k: 'f', nombre: 'Faltas', L: [22.5, 24.5, 26.5, 28.5]}, sh: {k: 's', nombre: 'Remates totales', L: [24.5, 26.5, 28.5, 30.5]}, so: {k: 't', nombre: 'Remates al arco', L: [7.5, 8.5, 9.5, 10.5]}};
   const M = {upd: Date.now(), nota: 'Estadísticas por partido de ESPN. Ranking: temporada actual, mínimo 40 partidos.'};
   for (const [mk, cfg] of Object.entries(MK)) {
     const k = cfg.k, G = all.filter(g => g.h[k] != null && g.a[k] != null && g.h[k] + g.a[k] > 0).map(g => ({lid: g.lid, d: g.d, h: g.h, a: g.a, hc: g.h[k], ac: g.a[k]}));

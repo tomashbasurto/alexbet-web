@@ -877,6 +877,7 @@ details.bt-bk > summary{ list-style:none; cursor:pointer; } details.bt-bk > summ
 .h2-lg{ flex:none; max-width:150px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-style:normal; font-size:10.5px; color:var(--ink-dim); border:1px solid var(--line); border-radius:99px; padding:1px 7px; } .h2-s{ flex:none; width:36px; text-align:right; font:700 14px var(--font-head); }
 .h2-ks{ display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin:10px 0 2px; } .h2-k{ background:rgba(255,255,255,.035); border:1px solid var(--line); border-radius:12px; padding:8px 6px; text-align:center; } .h2-k b{ display:block; font:800 17px var(--font-head); color:var(--accent); } .h2-k small{ display:block; font-size:10.5px; color:var(--ink-dim); margin-top:1px; } .h2-k .gt-bar{ margin-top:6px; }
 .h2-tn{ display:flex; flex-direction:column; font:700 14px var(--font-head); margin:4px 0 2px; } .h2-tn span{ font:500 11.5px var(--font-body,Inter); color:var(--ink-dim); margin-top:2px; } .h2-tn b{ font-weight:700; color:var(--ink); } .h2-tn b.g{ color:#34d399; } .h2-tn b.p{ color:#f87171; }
+.crm-sel{ display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin:0 0 10px; } .crm-sel button{ padding:9px 4px; border-radius:12px; border:1px solid var(--line); background:rgba(255,255,255,.03); color:var(--ink-dim); font-size:13px; font-weight:600; } .crm-sel button.on{ border-color:color-mix(in srgb, var(--accent) 70%, transparent); background:color-mix(in srgb, var(--accent) 14%, transparent); color:var(--accent); }
 .usf{ display:flex; align-items:center; justify-content:center; gap:5px; margin-top:5px; font-size:10.5px; color:var(--ink-dim); } .usf-b{ width:44px; height:5px; border-radius:3px; background:rgba(248,113,113,.55); overflow:hidden; } .usf-b i{ display:block; height:100%; background:var(--over,#34d399); } .usf b{ font-size:10.5px; } .usf b.g{ color:#34d399; } .usf b.p{ color:#f87171; }
 .pp-sub{ display:flex; align-items:center; justify-content:flex-end; gap:5px; margin-top:4px; } .pp-sub small{ font:500 10.5px var(--font-body,Inter); color:var(--ink-dim); white-space:nowrap; }
 .pick-row{ gap:8px; } .pick-row .pk-duo{ width:40px; height:32px; } .pick-row .pk-duo .cm{ width:23px; height:23px; font-size:9px; }
@@ -2304,7 +2305,7 @@ function crnGo(i, el){
   const idx = L ? L.fixtures.findIndex(f=>sameTeam(f[0],p.h) && sameTeam(f[1],p.a)) : -1;
   if(idx<0){ if(el) el.classList.toggle('open'); return; } // v76: ligas que no están en la app → se abre el detalle aquí mismo
   const ln = (p.lines.find(([l,pr])=>pr<70) || [9.5])[0];
-  OP_WANT = {h:L.fixtures[idx][0], m:0, t:2, ln}; LS.set('ab_dtsec','e'); openMatch(id, idx);
+  OP_WANT = {h:L.fixtures[idx][0], m:(CRM_M[CRM]||CRM_M.k).pb, t:2, ln}; LS.set('ab_dtsec','e'); openMatch(id, idx);
 }
 function crnIn(lid){
   if(!CRN_E2A){ CRN_E2A = {}; Object.entries(SRC).forEach(([id,s])=>{ if(s && s.espn) CRN_E2A[s.espn] = id; }); }
@@ -2314,36 +2315,49 @@ function crnIn(lid){
   return String(activeLeague).startsWith('c:') && lid.split('.')[0]===activeLeague.slice(2);
 }
 function crnView(v){ CRV = v; LS.set('ab_crv', v); renderMatches(); }
+// v84 · además de córners: faltas, remates totales y remates al arco (mercados.json, mismo análisis por liga)
+const CRM_M = {k:{t:'Córners', u:'córners', cat:'corn', pb:0, f:'saca', c:'le sacan', ln:9.5}, fo:{t:'Faltas', u:'faltas', cat:'fouls', pb:4, f:'comete', c:'le cometen'}, sh:{t:'Remates', u:'remates', cat:'shots', pb:5, f:'remata', c:'le rematan'}, so:{t:'Al arco', u:'remates al arco', cat:'sot', pb:1, f:'al arco', c:'le llegan'}};
+let CRM = null; const MKT = {j:null, t:0, busy:false};
+function mktLoad(){ if(MKT.busy || (MKT.j && Date.now()-MKT.t < 30*60e3)) return; MKT.busy = true;
+  mirrorGet('mercados.json').then(j=>{ MKT.j = j; MKT.t = Date.now(); }).catch(()=>{ MKT.err = 1; }).finally(()=>{ MKT.busy = false; if(viewMode==='picks') renderMatches(); }); }
+function crmSet(k){ CRM = k; LS.set('ab_crm', k); renderMatches(); }
 function crnHTML(){
-  crnLoad(); if(CRV==null) CRV = LS.get('ab_crv','partidos');
-  const J = CRN.j; if(!J) return `<div class="empty-state" style="padding:18px">Cargando córners…</div>`;
+  crnLoad(); if(CRV==null) CRV = LS.get('ab_crv','partidos'); if(CRM==null) CRM = LS.get('ab_crm','k'); if(!CRM_M[CRM]) CRM = 'k';
+  const MM = CRM_M[CRM], msel = `<div class="crm-sel">${Object.entries(CRM_M).map(([k,m])=>`<button type="button" class="${k===CRM?'on':''}" onclick="crmSet('${k}')">${m.t}</button>`).join('')}</div>`;
+  let J = CRN.j;
+  if(CRM!=='k'){ mktLoad(); J = MKT.j && MKT.j[CRM]; if(!J) return msel + `<div class="empty-state" style="padding:18px">${MKT.err ? 'Todavía no hay datos de '+MM.u+'. Se generan dos veces al día.' : 'Cargando '+MM.u+'…'}</div>`; }
+  if(!J) return msel + `<div class="empty-state" style="padding:18px">Cargando córners…</div>`;
   const R = {}; (J.ligas||[]).forEach(l=>R[l.lid] = l);
-  const seg = `<div class="pb-seg op-kind" style="margin:0 0 10px;display:grid;grid-template-columns:1fr 1fr">${[['partidos','Partidos'],['ligas','Ligas con más córners']].map(([k,t])=>`<button type="button" class="${CRV===k?'on':''}" onclick="crnView('${k}')">${t}</button>`).join('')}</div>`;
+  const seg = `<div class="pb-seg op-kind" style="margin:0 0 10px;display:grid;grid-template-columns:1fr 1fr">${[['partidos','Partidos'],['ligas','Ligas con más '+MM.u]].map(([k,t])=>`<button type="button" class="${CRV===k?'on':''}" onclick="crnView('${k}')">${t}</button>`).join('')}</div>`;
   const note = t => `<div class="al-st" style="margin:0 2px 10px">${t}</div>`;
   if(CRV==='ligas'){
-    const rows = (J.ligas||[]).map(l=>`<div class="crn-lg${l.rank<=5?' top':''}"><span class="crn-rk">${l.rank}</span><span class="crn-nm"><b>${l.flag} ${escA(l.nombre)}</b><small>${escA(l.pais)} · ${l.n} partidos</small></span><span class="crn-av"><b>${l.avg.toFixed(1)}</b><small>por partido</small><span class="crn-av-bar"><i style="width:${Math.round(Math.max(0,Math.min(1,(l.avg-7)/(Math.max(...(J.ligas||[]).map(x=>x.avg))-7)))*100)}%"></i></span></span><span class="crn-pc"><i>+8.5 <b>${l.o85}%</b></i><i>+9.5 <b>${l.o95}%</b></i><i>+10.5 <b>${l.o105}%</b></i></span></div>`).join('');
-    return seg + note('Temporada actual, con datos de ESPN. En estas ligas se pasan más los córners: ahí conviene buscar el "Más de".') + `<div class="prob-card">${rows}</div>`;
+    const LL = J.ligas||[], mx = Math.max(...LL.map(x=>x.avg)), mn = Math.min(...LL.map(x=>x.avg)), lo = Math.max(0, mn - (mx-mn)*0.15);
+    const pcs = l => CRM==='k' ? [[8.5,l.o85],[9.5,l.o95],[10.5,l.o105]] : (l.o||[]).slice(0,3);
+    const rows = LL.map(l=>`<div class="crn-lg${l.rank<=5?' top':''}"><span class="crn-rk">${l.rank}</span><span class="crn-nm"><b>${l.flag} ${escA(l.nombre)}</b><small>${escA(l.pais)} · ${l.n} partidos</small></span><span class="crn-av"><b>${l.avg.toFixed(1)}</b><small>por partido</small><span class="crn-av-bar"><i style="width:${Math.round(Math.max(0,Math.min(1,(l.avg-lo)/(mx-lo||1)))*100)}%"></i></span></span><span class="crn-pc">${pcs(l).map(([L,v])=>`<i>+${L} <b>${v}%</b></i>`).join('')}</span></div>`).join('');
+    return msel + seg + note(`Temporada actual, con datos de ESPN. En estas ligas hay más ${MM.u}: ahí conviene buscar el "Más de". Las de abajo son mejores para el "Menos de".`) + `<div class="prob-card">${rows}</div>`;
   }
   const day = ymd(todayDate), sel = activeDate && activeDate!=='all' ? activeDate : day;
   const P = (J.partidos||[]).filter(p=>isoDateOnlyEcuador(new Date(p.ts).toISOString(), 0)===sel && p.ts > Date.now()-2*3600e3 && crnIn(p.lid)).sort((a,b)=>a.ts-b.ts || b.lam-a.lam); // v69: por hora
   const fo = p => (100/p).toFixed(2);
   const cards = P.slice(0,80).map(p=>{
     const L = R[p.lid] || {}, when = new Date(p.ts).toISOString(), f = fmtParts(when, 0);
-    const lines = p.lines.filter(([ln])=>ln>=8.5 && ln<=11.5).map(([ln,pr])=>{
-      const ri = pkReg('futbol', p.lid, p.h, p.a, when, p.ts, p.gid, {label:`Más de ${ln} córners`, cat:'corn', prob:pr, conf: pr>=70?'alta':pr>=60?'media':'baja'});
+    const bl = CRM==='k' ? 9.5 : (p.lines[2]||p.lines[0])[0];
+    const lines = (CRM==='k' ? p.lines.filter(([ln])=>ln>=8.5 && ln<=11.5) : p.lines.slice(0,4)).map(([ln,pr])=>{
+      const ri = pkReg('futbol', p.lid, p.h, p.a, when, p.ts, p.gid, {label:`Más de ${ln} ${MM.u}`, cat:MM.cat, prob:pr, conf: pr>=70?'alta':pr>=60?'media':'baja'});
       return `<button type="button" class="nb-lc${pr>=70?' crn-hi':''}" onclick="event.stopPropagation();pkSheet(${ri})"><b>+${ln}</b><small>${pr}%</small><small>mín ${fo(pr)}</small></button>`; }).join('');
     const logo = (u,n) => u ? `<img src="${escA(u)}" alt="" loading="lazy" referrerpolicy="no-referrer" style="width:22px;height:22px;object-fit:contain" onerror="this.remove()">` : '';
     const ci = CRN_LIST.push(p)-1;
     return `<div class="op-c2 crn-c" onclick="crnGo(${ci}, this)" style="cursor:pointer">
-      <div class="crn-hd"><span class="crn-lgn">${L.flag||''} ${escA(L.nombre||p.lid)}${L.rank?` · #${L.rank} en córners`:''}</span><span>${f.time}</span></div>
+      <div class="crn-hd"><span class="crn-lgn">${L.flag||''} ${escA(L.nombre||p.lid)}${L.rank?` · #${L.rank} en ${MM.u}`:''}</span><span>${f.time}</span></div>
       <div class="crn-tm">${logo(p.hl)}<b>${escA(p.h)}</b><span>vs</span><b>${escA(p.a)}</b>${logo(p.al)}</div>
-      <div class="crn-ex"><b>${p.lam.toFixed(1)}</b> córners esperados <small>(liga ${p.lgm.toFixed(1)})</small></div>
+      <div class="crn-ex"><b>${p.lam.toFixed(1)}</b> ${MM.u} esperados <small>(liga ${p.lgm.toFixed(1)})</small></div>
       <div class="nb-r nb-l crn-ln">${lines}</div>
-      <div class="vs2">${[[p.h+' en casa',p.hf,p.hc],[p.a+' de visita',p.af,p.ac]].map(([t,f,c])=>{ const M = Math.max(8, p.hf, p.hc, p.af, p.ac); return `<div><b style="color:var(--ink)">${escA(t)}</b><div class="vb"><i style="width:${Math.round(f/M*70)}%"></i><b>${f}</b> saca</div><div class="vb c"><i style="width:${Math.round(c/M*70)}%"></i><b>${c}</b> le sacan</div></div>`; }).join('')}</div>
-      <div class="crn-more">${lnBars((p.hv||[]).slice().reverse(), 9.5, false, `Córners totales · últimos de local de <b>${escA(p.h)}</b>`)}${lnBars((p.av||[]).slice().reverse(), 9.5, false, `Últimos de visita de <b>${escA(p.a)}</b>`)}${p.src==='fs'?'<small>Datos de Flashscore (liga que no está en la app)</small>':''}</div>
+      <div class="vs2">${[[p.h+' en casa',p.hf,p.hc],[p.a+' de visita',p.af,p.ac]].map(([t,f,c])=>{ const M = Math.max(8, p.hf, p.hc, p.af, p.ac); return `<div><b style="color:var(--ink)">${escA(t)}</b><div class="vb"><i style="width:${Math.round(f/M*70)}%"></i><b>${f}</b> ${MM.f}</div><div class="vb c"><i style="width:${Math.round(c/M*70)}%"></i><b>${c}</b> ${MM.c}</div></div>`; }).join('')}</div>
+      <div class="crn-more">${lnBars((p.hv||[]).slice().reverse(), bl, false, `${MM.t==='Al arco'?'Remates al arco':MM.t} totales · últimos de local de <b>${escA(p.h)}</b>`)}${lnBars((p.av||[]).slice().reverse(), bl, false, `Últimos de visita de <b>${escA(p.a)}</b>`)}${p.src==='fs'?'<small>Datos de Flashscore (liga que no está en la app)</small>':''}</div>
     </div>`; }).join('');
-  return seg + note('Probado con 12.700 partidos: lo que más pesa es la <b>liga</b>, por eso cada partido dice el puesto de su liga en córners. Ordenados por hora. El % es real (dice 70% → salió 70%). Juega solo si tu casa paga <b>más</b> que la cuota mínima.') +
-    (cards || `<div class="empty-state" style="padding:18px">${activeLeague==='all' ? 'No hay partidos de esas ligas para este día.' : 'No hay partidos con córners para '+escA(lgLabel())+' este día. Elige «Todas las ligas» arriba para ver los demás.'}</div>`);
+  const calTxt = CRM==='k' ? 'Probado con 12.700 partidos: lo que más pesa es la <b>liga</b>, por eso cada partido dice el puesto de su liga en córners. Ordenados por hora. El % es real (dice 70% → salió 70%).' : `Mismo método que córners: lo que más pesa es la <b>liga</b> y luego lo que hace cada equipo. Ordenados por hora.${(J.cal||[]).length ? ' Prueba de los últimos 60 días: '+J.cal.filter(x=>x[0]>=55).slice(0,3).map(x=>`dice ${x[0]}% → salió ${x[1]}%`).join(' · ')+'.' : ''}`;
+  return msel + seg + note(calTxt + ' Juega solo si tu casa paga <b>más</b> que la cuota mínima.') +
+    (cards || `<div class="empty-state" style="padding:18px">${activeLeague==='all' ? 'No hay partidos de esas ligas para este día.' : 'No hay partidos con '+MM.u+' para '+escA(lgLabel())+' este día. Elige «Todas las ligas» arriba para ver los demás.'}</div>`);
 }
 function pkSecSet(k){ PKSEC = k; LS.set('ab_pksec', k); renderMatches(); }
 // v38.8 · Señales de córners y tarjetas: doble/triple confirmación (ataque de un equipo + defensa floja del rival + lo que pasó)
@@ -2566,7 +2580,7 @@ function opGo(i){
   else usOpen(o.sp, o.gid);
 }
 function pkSecHTML(P){
-  const T = [['mejores','Mejores'],['oport','Oportunidades'],['senales','Señales'],['corners','Córners'],['combinadas','Combinadas'],['partidos','Partidos'],['resultados','Resultados'],['todo','Todo']].filter(t=>(t[0]!=='senales' || P.sig!=null) && (t[0]!=='oport' || P.op!=null) && (t[0]!=='corners' || P.crn));
+  const T = [['mejores','Mejores'],['oport','Oportunidades'],['senales','Señales'],['corners','Córners y más'],['combinadas','Combinadas'],['partidos','Partidos'],['resultados','Resultados'],['todo','Todo']].filter(t=>(t[0]!=='senales' || P.sig!=null) && (t[0]!=='oport' || P.op!=null) && (t[0]!=='corners' || P.crn));
   if(PKSEC==null) PKSEC = LS.get('ab_pksec','mejores'); const cur = T.some(t=>t[0]===PKSEC) ? PKSEC : 'mejores';
   const bar = `<div class="tn-chips pk-sec sec-bar">${T.map(([k,t])=>`<button type="button" class="${cur===k?'on':''}" onclick="pkSecSet('${k}')">${t}</button>`).join('')}</div>`;
   const none = t => `<div class="empty-state" style="padding:18px">${t}</div>`;
@@ -4519,6 +4533,7 @@ const PK = {reg:[], busy:false, msg:'', last:0, cur:null};
 function pkTs(when, off){ return toEcuador(when, off).getTime() - TZMS; }
 function pkMkt(label, h, a){
   let m;
+  if((m = label.match(/^(Más|Menos) de ([\d.]+) (remates al arco|remates|faltas)$/))) return {t:'tot', k:{'remates al arco':'t', remates:'s', faltas:'f'}[m[3]], o:m[1]==='Más'?1:0, L:parseFloat(m[2])};
   if((m = label.match(/^(Más|Menos) de ([\d.]+) (goles|tarjetas|córners|puntos|carreras)/))) return {t:'tot', k:{goles:'g',tarjetas:'c','córners':'k',puntos:'p',carreras:'p'}[m[3]], o:m[1]==='Más'?1:0, L:parseFloat(m[2])};
   if(label==='Ambos equipos anotan') return {t:'btts', y:1};
   if(label==='Ambos NO anotan') return {t:'btts', y:0};
@@ -4532,7 +4547,7 @@ function pkMkt(label, h, a){
 function pkEval(m, R){
   if(!m || !R) return null;
   const us = R.h!=null, x = us ? [R.h,R.a] : [R.gh,R.ga];
-  if(m.t==='tot'){ const v = m.k==='g' ? x[0]+x[1] : m.k==='c' ? R.cards : m.k==='k' ? R.corners : x[0]+x[1]; if(v==null || isNaN(v)) return null; return (m.o ? v>m.L : v<m.L) ? 1 : 0; }
+  if(m.t==='tot'){ const v = m.k==='g' ? x[0]+x[1] : m.k==='c' ? R.cards : m.k==='k' ? R.corners : m.k==='f' ? R.fouls : m.k==='s' ? R.shots : m.k==='t' ? R.sot : x[0]+x[1]; if(v==null || isNaN(v)) return null; return (m.o ? v>m.L : v<m.L) ? 1 : 0; }
   if(m.t==='btts') return ((x[0]>0&&x[1]>0)?1:0)===m.y ? 1 : 0;
   if(m.t==='dc') return m.s==='h' ? (x[0]>=x[1]?1:0) : (x[1]>=x[0]?1:0);
   if(m.t==='win') return m.s==='h' ? (x[0]>x[1]?1:0) : (x[1]>x[0]?1:0);
@@ -4547,7 +4562,8 @@ function pkFromSummary(j, sp){
   if(sp==='futbol'){
     const D = ldParse(j), g = k=>{ const a = ldNum(D.stats.h[k]), b = ldNum(D.stats.a[k]); return a==null||b==null ? null : a+b; };
     const y = g('yellowCards'), r = g('redCards');
-    return {gh:hs, ga:as, cards: y==null ? null : y+(r||0), corners: g('wonCorners')};
+    const so = g('shotsOnTarget') != null ? g('shotsOnTarget') : g('shotsOnGoal');
+    return {gh:hs, ga:as, cards: y==null ? null : y+(r||0), corners: g('wonCorners'), fouls: g('foulsCommitted'), shots: g('totalShots'), sot: so};
   }
   return {h:hs, a:as};
 }
