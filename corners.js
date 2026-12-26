@@ -119,17 +119,20 @@ const mean = a => a.length ? a.reduce((s, x) => s + x, 0) / a.length : 0;
     };
     // prueba con los partidos de los últimos 60 días (solo con datos anteriores a cada partido)
     const lim = new Date(Date.now() - 60 * 864e5).toISOString().slice(0, 10), bk = {};
-    G.filter(g => g.d >= lim).forEach(g => { const r = model(g.lid, g.h.id, g.a.id, g.d); if (!r) return; const L = Math.floor(r.lam) + 0.5; [L - 1, L, L + 1].forEach(x => { const q = pO(x, r.lam), b = Math.min(9, Math.floor(q * 10)); (bk[b] = bk[b] || [0, 0, 0])[0]++; bk[b][1] += q; bk[b][2] += (g.hc + g.ac > x) ? 1 : 0; }); });
+    // 1ª pasada: si el modelo queda corto o largo en promedio (pasa con fueras de juego), se corrige con un factor
+    const BT = G.filter(g => g.d >= lim).map(g => ({g, r: model(g.lid, g.h.id, g.a.id, g.d)})).filter(x => x.r);
+    const adj = BT.length >= 200 ? Math.min(1.2, Math.max(0.85, BT.reduce((t, x) => t + x.g.hc + x.g.ac, 0) / BT.reduce((t, x) => t + x.r.lam, 0))) : 1;
+    BT.forEach(({g, r}) => { const lam = r.lam * adj, L = Math.floor(lam) + 0.5; [L - 1, L, L + 1].forEach(x => { const q = pO(x, lam), b = Math.min(9, Math.floor(q * 10)); (bk[b] = bk[b] || [0, 0, 0])[0]++; bk[b][1] += q; bk[b][2] += (g.hc + g.ac > x) ? 1 : 0; }); });
     const cal = Object.entries(bk).filter(([, v]) => v[0] >= 30).map(([b, v]) => [Math.round(v[1] / v[0] * 100), Math.round(v[2] / v[0] * 100), v[0]]);
     up.forEach(u => {
-      const r = model(u.lid, u.h.id, u.a.id); if (!r) return;
+      const r = model(u.lid, u.h.id, u.a.id); if (!r) return; r.lam *= adj; r.eh *= adj; r.ea *= adj;
       const c = Math.floor(r.lam) + 0.5, lines = (cfg.ln || [c - 2, c - 1, c, c + 1, c + 2]).filter(x => x > 0).map(L => [L, Math.round(pO(L, r.lam) * 100)]);
       pr.push({lid: u.lid, gid: u.gid, ts: u.ts, h: u.h.n, a: u.a.n, hl: u.h.logo, al: u.a.logo, lam: +r.lam.toFixed(2), lgm: +r.lgm.toFixed(2), eh: +r.eh.toFixed(1), ea: +r.ea.toFixed(1),
         hf: +mean(r.H.map(g => g.hc)).toFixed(1), hc: +mean(r.H.map(g => g.ac)).toFixed(1), af: +mean(r.A.map(g => g.ac)).toFixed(1), ac: +mean(r.A.map(g => g.hc)).toFixed(1),
         hv: r.H.map(g => g.hc + g.ac), av: r.A.map(g => g.hc + g.ac), lines});
     });
-    M[mk] = {nombre: cfg.nombre, disp, cal, ligas: lg2, partidos: pr};
-    console.log(`${cfg.nombre}: jugados ${G.length} · ligas ${lg2.length} · próximos ${pr.length} · dispersión ${disp} · calibración (dice→salió, n) ${cal.map(x => x.join('→').replace(/→(\d+)$/, ' n$1')).join(' | ')}`);
+    M[mk] = {nombre: cfg.nombre, disp, adj: +adj.toFixed(3), cal, ligas: lg2, partidos: pr};
+    console.log(`${cfg.nombre}: ajuste ${adj.toFixed(3)} · jugados ${G.length} · ligas ${lg2.length} · próximos ${pr.length} · dispersión ${disp} · calibración (dice→salió, n) ${cal.map(x => x.join('→').replace(/→(\d+)$/, ' n$1')).join(' | ')}`);
     console.log('  top: ' + lg2.slice(0, 8).map(l => `${l.rank}. ${l.nombre} (${l.pais}) ${l.avg}`).join(' | '));
   }
   fs.writeFileSync('mercados.json', JSON.stringify(M));
