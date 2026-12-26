@@ -877,7 +877,7 @@ details.bt-bk > summary{ list-style:none; cursor:pointer; } details.bt-bk > summ
 .h2-lg{ flex:none; max-width:150px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-style:normal; font-size:10.5px; color:var(--ink-dim); border:1px solid var(--line); border-radius:99px; padding:1px 7px; } .h2-s{ flex:none; width:36px; text-align:right; font:700 14px var(--font-head); }
 .h2-ks{ display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin:10px 0 2px; } .h2-k{ background:rgba(255,255,255,.035); border:1px solid var(--line); border-radius:12px; padding:8px 6px; text-align:center; } .h2-k b{ display:block; font:800 17px var(--font-head); color:var(--accent); } .h2-k small{ display:block; font-size:10.5px; color:var(--ink-dim); margin-top:1px; } .h2-k .gt-bar{ margin-top:6px; }
 .h2-tn{ display:flex; flex-direction:column; font:700 14px var(--font-head); margin:4px 0 2px; } .h2-tn span{ font:500 11.5px var(--font-body,Inter); color:var(--ink-dim); margin-top:2px; } .h2-tn b{ font-weight:700; color:var(--ink); } .h2-tn b.g{ color:#34d399; } .h2-tn b.p{ color:#f87171; }
-.crm-sel{ display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin:0 0 10px; } .crm-sel button{ padding:9px 4px; border-radius:12px; border:1px solid var(--line); background:rgba(255,255,255,.03); color:var(--ink-dim); font-size:13px; font-weight:600; } .crm-sel button.on{ border-color:color-mix(in srgb, var(--accent) 70%, transparent); background:color-mix(in srgb, var(--accent) 14%, transparent); color:var(--accent); }
+.crm-sel{ display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin:0 0 10px; } .crm-sel button{ padding:8px 3px; line-height:1.15; border-radius:12px; border:1px solid var(--line); background:rgba(255,255,255,.03); color:var(--ink-dim); font-size:13px; font-weight:600; } .crm-sel button.on{ border-color:color-mix(in srgb, var(--accent) 70%, transparent); background:color-mix(in srgb, var(--accent) 14%, transparent); color:var(--accent); }
 .usf{ display:flex; align-items:center; justify-content:center; gap:5px; margin-top:5px; font-size:10.5px; color:var(--ink-dim); } .usf-b{ width:44px; height:5px; border-radius:3px; background:rgba(248,113,113,.55); overflow:hidden; } .usf-b i{ display:block; height:100%; background:var(--over,#34d399); } .usf b{ font-size:10.5px; } .usf b.g{ color:#34d399; } .usf b.p{ color:#f87171; }
 .pp-sub{ display:flex; align-items:center; justify-content:flex-end; gap:5px; margin-top:4px; } .pp-sub small{ font:500 10.5px var(--font-body,Inter); color:var(--ink-dim); white-space:nowrap; }
 .pick-row{ gap:8px; } .pick-row .pk-duo{ width:40px; height:32px; } .pick-row .pk-duo .cm{ width:23px; height:23px; font-size:9px; }
@@ -2316,7 +2316,7 @@ function crnIn(lid){
 }
 function crnView(v){ CRV = v; LS.set('ab_crv', v); renderMatches(); }
 // v84 · además de córners: faltas, remates totales y remates al arco (mercados.json, mismo análisis por liga)
-const CRM_M = {k:{t:'Córners', u:'córners', cat:'corn', pb:0, f:'saca', c:'le sacan', ln:9.5}, fo:{t:'Faltas', u:'faltas', cat:'fouls', pb:4, f:'comete', c:'le cometen'}, sh:{t:'Remates', u:'remates', cat:'shots', pb:5, f:'remata', c:'le rematan'}, so:{t:'Al arco', u:'remates al arco', cat:'sot', pb:1, f:'al arco', c:'le llegan'}};
+const CRM_M = {k:{t:'Córners', u:'córners', cat:'corn', pb:0, f:'saca', c:'le sacan', ln:9.5}, fo:{t:'Faltas', u:'faltas', cat:'fouls', pb:4, f:'comete', c:'le cometen'}, sh:{t:'Remates', u:'remates', cat:'shots', pb:5, f:'remata', c:'le rematan'}, so:{t:'Al arco', u:'remates al arco', cat:'sot', pb:1, f:'al arco', c:'le llegan'}, ca:{t:'Tarjetas', u:'tarjetas', cat:'cards', pb:2, f:'recibe', c:'su rival'}, of:{t:'Fueras de juego', u:'fueras de juego', cat:'offs', pb:6, f:'cae', c:'su rival'}, go:{t:'Goles', u:'goles', cat:'goals', pb:3, f:'anota', c:'recibe', ln:2.5}};
 let CRM = null; const MKT = {j:null, t:0, busy:false};
 function mktLoad(){ if(MKT.busy || (MKT.j && Date.now()-MKT.t < 30*60e3)) return; MKT.busy = true;
   mirrorGet('mercados.json').then(j=>{ MKT.j = j; MKT.t = Date.now(); }).catch(()=>{ MKT.err = 1; }).finally(()=>{ MKT.busy = false; if(viewMode==='picks') renderMatches(); }); }
@@ -2332,8 +2332,8 @@ function crnHTML(){
   const note = t => `<div class="al-st" style="margin:0 2px 10px">${t}</div>`;
   if(CRV==='ligas'){
     const LL = J.ligas||[], mx = Math.max(...LL.map(x=>x.avg)), mn = Math.min(...LL.map(x=>x.avg)), lo = Math.max(0, mn - (mx-mn)*0.15);
-    const pcs = l => CRM==='k' ? [[8.5,l.o85],[9.5,l.o95],[10.5,l.o105]] : (l.o||[]).slice(0,3);
-    const rows = LL.map(l=>`<div class="crn-lg${l.rank<=5?' top':''}"><span class="crn-rk">${l.rank}</span><span class="crn-nm"><b>${l.flag} ${escA(l.nombre)}</b><small>${escA(l.pais)} · ${l.n} partidos</small></span><span class="crn-av"><b>${l.avg.toFixed(1)}</b><small>por partido</small><span class="crn-av-bar"><i style="width:${Math.round(Math.max(0,Math.min(1,(l.avg-lo)/(mx-lo||1)))*100)}%"></i></span></span><span class="crn-pc">${pcs(l).map(([L,v])=>`<i>+${L} <b>${v}%</b></i>`).join('')}</span></div>`).join('');
+    const pcs = l => CRM==='k' ? [[8.5,l.o85],[9.5,l.o95],[10.5,l.o105]] : CRM==='go' ? (l.o||[]).slice(0,2) : (l.o||[]).slice(0,3);
+    const rows = LL.map(l=>`<div class="crn-lg${l.rank<=5?' top':''}"><span class="crn-rk">${l.rank}</span><span class="crn-nm"><b>${l.flag} ${escA(l.nombre)}</b><small>${escA(l.pais)} · ${l.n} partidos</small></span><span class="crn-av"><b>${l.avg.toFixed(1)}</b><small>por partido</small><span class="crn-av-bar"><i style="width:${Math.round(Math.max(0,Math.min(1,(l.avg-lo)/(mx-lo||1)))*100)}%"></i></span></span><span class="crn-pc">${pcs(l).map(([L,v])=>`<i>+${L} <b>${v}%</b></i>`).join('')}${l.btts!=null?`<i>ambos <b>${l.btts}%</b></i>`:''}</span></div>`).join('');
     return msel + seg + note(`Temporada actual, con datos de ESPN. En estas ligas hay más ${MM.u}: ahí conviene buscar el "Más de". Las de abajo son mejores para el "Menos de".`) + `<div class="prob-card">${rows}</div>`;
   }
   const day = ymd(todayDate), sel = activeDate && activeDate!=='all' ? activeDate : day;
@@ -2341,8 +2341,8 @@ function crnHTML(){
   const fo = p => (100/p).toFixed(2);
   const cards = P.slice(0,80).map(p=>{
     const L = R[p.lid] || {}, when = new Date(p.ts).toISOString(), f = fmtParts(when, 0);
-    const bl = CRM==='k' ? 9.5 : (p.lines[2]||p.lines[0])[0];
-    const lines = (CRM==='k' ? p.lines.filter(([ln])=>ln>=8.5 && ln<=11.5) : p.lines.slice(0,4)).map(([ln,pr])=>{
+    const bl = MM.ln || (p.lines[2]||p.lines[0])[0];
+    const lines = (CRM==='k' ? p.lines.filter(([ln])=>ln>=8.5 && ln<=11.5) : CRM==='go' ? p.lines.filter(([ln])=>ln>=1.5) : p.lines.slice(0,4)).map(([ln,pr])=>{
       const ri = pkReg('futbol', p.lid, p.h, p.a, when, p.ts, p.gid, {label:`Más de ${ln} ${MM.u}`, cat:MM.cat, prob:pr, conf: pr>=70?'alta':pr>=60?'media':'baja'});
       return `<button type="button" class="nb-lc${pr>=70?' crn-hi':''}" onclick="event.stopPropagation();pkSheet(${ri})"><b>+${ln}</b><small>${pr}%</small><small>mín ${fo(pr)}</small></button>`; }).join('');
     const logo = (u,n) => u ? `<img src="${escA(u)}" alt="" loading="lazy" referrerpolicy="no-referrer" style="width:22px;height:22px;object-fit:contain" onerror="this.remove()">` : '';
@@ -4533,7 +4533,7 @@ const PK = {reg:[], busy:false, msg:'', last:0, cur:null};
 function pkTs(when, off){ return toEcuador(when, off).getTime() - TZMS; }
 function pkMkt(label, h, a){
   let m;
-  if((m = label.match(/^(Más|Menos) de ([\d.]+) (remates al arco|remates|faltas)$/))) return {t:'tot', k:{'remates al arco':'t', remates:'s', faltas:'f'}[m[3]], o:m[1]==='Más'?1:0, L:parseFloat(m[2])};
+  if((m = label.match(/^(Más|Menos) de ([\d.]+) (remates al arco|remates|faltas|fueras de juego)$/))) return {t:'tot', k:{'remates al arco':'t', remates:'s', faltas:'f', 'fueras de juego':'o'}[m[3]], o:m[1]==='Más'?1:0, L:parseFloat(m[2])};
   if((m = label.match(/^(Más|Menos) de ([\d.]+) (goles|tarjetas|córners|puntos|carreras)/))) return {t:'tot', k:{goles:'g',tarjetas:'c','córners':'k',puntos:'p',carreras:'p'}[m[3]], o:m[1]==='Más'?1:0, L:parseFloat(m[2])};
   if(label==='Ambos equipos anotan') return {t:'btts', y:1};
   if(label==='Ambos NO anotan') return {t:'btts', y:0};
@@ -4547,7 +4547,7 @@ function pkMkt(label, h, a){
 function pkEval(m, R){
   if(!m || !R) return null;
   const us = R.h!=null, x = us ? [R.h,R.a] : [R.gh,R.ga];
-  if(m.t==='tot'){ const v = m.k==='g' ? x[0]+x[1] : m.k==='c' ? R.cards : m.k==='k' ? R.corners : m.k==='f' ? R.fouls : m.k==='s' ? R.shots : m.k==='t' ? R.sot : x[0]+x[1]; if(v==null || isNaN(v)) return null; return (m.o ? v>m.L : v<m.L) ? 1 : 0; }
+  if(m.t==='tot'){ const v = m.k==='g' ? x[0]+x[1] : m.k==='c' ? R.cards : m.k==='k' ? R.corners : m.k==='f' ? R.fouls : m.k==='s' ? R.shots : m.k==='t' ? R.sot : m.k==='o' ? R.offsides : x[0]+x[1]; if(v==null || isNaN(v)) return null; return (m.o ? v>m.L : v<m.L) ? 1 : 0; }
   if(m.t==='btts') return ((x[0]>0&&x[1]>0)?1:0)===m.y ? 1 : 0;
   if(m.t==='dc') return m.s==='h' ? (x[0]>=x[1]?1:0) : (x[1]>=x[0]?1:0);
   if(m.t==='win') return m.s==='h' ? (x[0]>x[1]?1:0) : (x[1]>x[0]?1:0);
@@ -4563,7 +4563,7 @@ function pkFromSummary(j, sp){
     const D = ldParse(j), g = k=>{ const a = ldNum(D.stats.h[k]), b = ldNum(D.stats.a[k]); return a==null||b==null ? null : a+b; };
     const y = g('yellowCards'), r = g('redCards');
     const so = g('shotsOnTarget') != null ? g('shotsOnTarget') : g('shotsOnGoal');
-    return {gh:hs, ga:as, cards: y==null ? null : y+(r||0), corners: g('wonCorners'), fouls: g('foulsCommitted'), shots: g('totalShots'), sot: so};
+    return {gh:hs, ga:as, cards: y==null ? null : y+(r||0), corners: g('wonCorners'), fouls: g('foulsCommitted'), shots: g('totalShots'), sot: so, offsides: g('offsides')};
   }
   return {h:hs, a:as};
 }
