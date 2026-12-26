@@ -854,6 +854,24 @@ details.bt-bk > summary{ list-style:none; cursor:pointer; } details.bt-bk > summ
 .wkb{ display:flex; gap:6px; margin:6px 0 10px; } .wkb-c{ flex:1; display:flex; flex-direction:column; align-items:center; } .wkb-u, .wkb-d{ height:56px; width:100%; display:flex; flex-direction:column; align-items:center; } .wkb-u{ justify-content:flex-end; border-bottom:1px solid var(--line); } .wkb-c i{ display:block; width:70%; border-radius:4px 4px 0 0; } .wkb-c i.w{ background:#34d399; } .wkb-c i.l{ background:#f87171; border-radius:0 0 4px 4px; } .wkb-c em{ font:700 9.5px var(--font-head); font-style:normal; color:var(--ink-dim); margin:2px 0; } .wkb-c small{ font-size:9.5px; color:var(--ink-dim); }
 .bt-f{ display:flex; gap:6px; overflow-x:auto; margin:0 0 8px; } .bt-f button{ flex:none; padding:6px 11px; border-radius:99px; border:1px solid var(--line); background:transparent; color:var(--ink-dim); font-size:12.5px; } .bt-f button.on{ background:var(--accent); color:var(--on-accent); border-color:var(--accent); } .bt-f small{ opacity:.7; }
 .bt-day{ border-top:1px solid var(--line); } .bt-day > summary{ list-style:none; display:flex; justify-content:space-between; align-items:center; padding:10px 0; cursor:pointer; font-size:13.5px; } .bt-day > summary::-webkit-details-marker{ display:none; } .bt-day > summary::before{ content:'›'; margin-right:6px; transition:transform .15s; display:inline-block; color:var(--ink-dim); } .bt-day[open] > summary::before{ transform:rotate(90deg); } .bt-day > summary b{ flex:1; } .bt-day > summary span{ display:flex; gap:8px; font-size:12px; color:var(--ink-dim); } .bt-day > summary i{ font-style:normal; } .bt-day > summary i.w{ color:#34d399; } .bt-day > summary i.l{ color:#f87171; } .bt-day > summary em{ font-style:normal; font-weight:700; }
+.x3o em{ display:block; font-style:normal; font-size:10.5px; color:var(--ink-dim); margin-top:1px; } .x3o.n2 b{ font-size:16px; }
+.pm-s{ font-size:11.5px; color:var(--ink-dim); text-transform:uppercase; letter-spacing:.06em; margin:16px 0 8px; } .pm-s + .x3, .pm-s + .bar1x2 + .x3{ margin-top:8px; } .prob-card > h3 + .pm-s{ margin-top:4px; } .pm-s small{ text-transform:none; letter-spacing:0; opacity:.8; }
+.gt-h{ display:grid; grid-template-columns:38px 1fr 1fr; font-size:11px; color:var(--ink-dim); padding:6px 0 4px; border-bottom:1px solid var(--line); } .gt-h span:last-child{ text-align:right; }
+.gt{ display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid var(--line); } .gt:last-child{ border-bottom:0; }
+.gt-l{ width:28px; font:700 13.5px var(--font-head); } .gt-c{ flex:1; min-width:0; }
+.gt-s{ display:flex; justify-content:space-between; align-items:baseline; } .gt-s span{ display:flex; align-items:baseline; gap:6px; } .gt-s b{ font:700 14.5px var(--font-head); } .gt-s small{ font-size:11px; color:var(--ink-dim); } .gt-s span.hi b{ color:var(--accent); }
+.gt-bar{ height:6px; border-radius:3px; background:rgba(255,255,255,.10); margin-top:5px; overflow:hidden; } .gt-bar i{ display:block; height:100%; background:var(--accent); border-radius:3px; }
+.rp-g{ margin-top:10px; } .rp-h{ display:flex; justify-content:space-between; font-size:13.5px; margin-bottom:4px; } .rp-h span{ color:var(--accent); font-weight:700; }
+.rp-r{ display:flex; align-items:center; gap:10px; padding:3px 0 3px 6px; } .rp-r b{ width:30px; font:700 13.5px var(--font-head); } .rp-r span{ width:34px; text-align:right; font-size:12.5px; font-weight:700; }
+.rp-bar{ flex:1; height:7px; border-radius:4px; background:rgba(255,255,255,.07); overflow:hidden; } .rp-bar i{ display:block; height:100%; background:var(--accent); border-radius:4px; }
+.cg-h{ display:flex; justify-content:space-between; font-size:12px; font-weight:700; margin:6px 0 4px; } .cg-h .sw{ display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:5px; vertical-align:-1px; }
+.cg-r{ display:grid; grid-template-columns:1fr 26px 1fr; align-items:center; gap:6px; padding:3px 0; } .cg-r > b{ text-align:center; font:700 13px var(--font-head); }
+.cg-l, .cg-rr{ display:flex; align-items:center; gap:6px; } .cg-l{ justify-content:flex-end; } .cg-l i, .cg-rr i{ display:block; height:8px; border-radius:4px; } .cg-l i{ background:var(--home); } .cg-rr i{ background:var(--away); } .cg-l span, .cg-rr span{ font-size:11px; color:var(--ink-dim); width:30px; flex:none; } .cg-l span{ text-align:right; }
+.pm-tt{ font:800 13px var(--font-head); text-transform:uppercase; letter-spacing:.08em; color:var(--ink-dim); margin:18px 4px 8px; }
+.pm-d > summary{ list-style:none; display:flex; align-items:center; gap:8px; cursor:pointer; } .pm-d > summary::-webkit-details-marker{ display:none; } .pm-d > summary h3{ margin:0; flex:1; } .pm-d > summary small{ font-size:11px; color:var(--ink-dim); white-space:nowrap; } .pm-ch{ font-style:normal; color:var(--accent); font-size:18px; line-height:1; transition:transform .15s; } .pm-d[open] .pm-ch{ transform:rotate(180deg); } .pm-b{ margin-top:10px; }
+.pm-tg{ display:flex; gap:4px; background:rgba(255,255,255,.04); border:1px solid var(--line); border-radius:12px; padding:3px; margin-bottom:8px; } .pm-tg button{ flex:1; min-width:0; padding:7px 4px; border:0; border-radius:9px; background:transparent; color:var(--ink-dim); font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .pm-tg button.on{ background:color-mix(in srgb, var(--accent) 18%, transparent); color:var(--ink); font-weight:700; }
+.pm-o{ display:block; font-size:10px; color:var(--ink-dim); font-weight:500; }
+.hm.hm3{ grid-template-columns:34px repeat(3,1fr); } .hm.hm3 .hc{ padding:10px 2px; }
 .usf{ display:flex; align-items:center; justify-content:center; gap:5px; margin-top:5px; font-size:10.5px; color:var(--ink-dim); } .usf-b{ width:44px; height:5px; border-radius:3px; background:rgba(248,113,113,.55); overflow:hidden; } .usf-b i{ display:block; height:100%; background:var(--over,#34d399); } .usf b{ font-size:10.5px; } .usf b.g{ color:#34d399; } .usf b.p{ color:#f87171; }
 .pp-sub{ display:flex; align-items:center; justify-content:flex-end; gap:5px; margin-top:4px; } .pp-sub small{ font:500 10.5px var(--font-body,Inter); color:var(--ink-dim); white-space:nowrap; }
 .pick-row{ gap:8px; } .pick-row .pk-duo{ width:40px; height:32px; } .pick-row .pk-duo .cm{ width:23px; height:23px; font-size:9px; }
@@ -1079,6 +1097,116 @@ function golesViz(p, hn, an){
     <div class="prob-card"><h3><span class="dot"></span>Total de goles</h3><div class="gbs">${bars}</div>
     <div class="viz-leg"><span><i class="sw ov"></i>Más de 2.5 · ${o25}%</span><span><i class="sw"></i>Menos de 2.5 · ${100-o25}%</span></div></div>`;
 }
+// ===== v82 · Pronóstico de fútbol ampliado (mercados principales, goles, resultados y otros mercados) =====
+const PM_H1 = 0.45; // parte de los goles que cae en el 1er tiempo (promedio de las grandes ligas)
+const pmOdd = p => p>0.005 ? (1/p).toFixed(2) : '—';
+const pmPc = p => Math.round(p*100);
+function pmGrid(lh, la, N){ N = N||10; const a = [], ph = [], pa = []; for(let k=0;k<=N;k++){ ph.push(poissonP(k,lh)); pa.push(poissonP(k,la)); }
+  for(let i=0;i<=N;i++){ a[i] = []; for(let j=0;j<=N;j++) a[i][j] = ph[i]*pa[j]; } let t = 0; a.forEach(r=>r.forEach(v=>t+=v)); a.forEach(r=>r.forEach((v,j)=>r[j]=v/t)); return a; }
+const pmSum = (G, f) => { let s = 0; G.forEach((r,i)=>r.forEach((v,j)=>{ if(f(i,j)) s += v; })); return s; };
+function x3o(items){ // [etiqueta, prob 0..1]
+  const mx = Math.max(...items.map(x=>x[1]));
+  return `<div class="x3 n${items.length} x3o">${items.map(([l,v])=>`<div class="${v===mx?'fav':''}"><small>${escA(l)}</small><b>${pmPc(v)}%</b><em>mín ${pmOdd(v)}</em></div>`).join('')}</div>`;
+}
+// fila Más / Menos de una línea, con la barra partida y la cuota mínima de cada lado
+function pmOU(ln, pOver, lab){
+  const o = pmPc(pOver), u = 100-o;
+  return `<div class="gt"><b class="gt-l">${lab||ln}</b><div class="gt-c"><div class="gt-s"><span class="${o>=70?'hi':''}"><b>${o}%</b><small>${pmOdd(pOver)}</small></span><span class="${u>=70?'hi':''}"><small>${pmOdd(1-pOver)}</small><b>${u}%</b></span></div><div class="gt-bar"><i style="width:${o}%"></i></div></div></div>`;
+}
+const pmOUHead = (a,b) => `<div class="gt-h"><span>Línea</span><span>${a||'Más'}</span><span>${b||'Menos'}</span></div>`;
+const pmLine = (t, p, sub) => `<div class="pk-line"><div class="t">${t}${sub?`<small>${sub}</small>`:''}</div><div class="bar-track"><div class="bar-fill ${pmPc(p)>=70?'strong':''}" style="width:${pmPc(p)}%"></div></div><div class="v">${pmPc(p)}%<small class="pm-o">${pmOdd(p)}</small></div></div>`;
+function pmTabs(names, panes){ return `<div class="pm-x"><div class="pm-tg">${names.map((n,i)=>`<button type="button" class="${i?'':'on'}" onclick="pmT(this,${i})">${escA(n)}</button>`).join('')}</div>${panes.map((h,i)=>`<div class="pm-p"${i?' style="display:none"':''}>${h}</div>`).join('')}</div>`; }
+function pmT(b, i){ const x = b.closest('.pm-x'); x.querySelectorAll(':scope > .pm-tg button').forEach((z,j)=>z.classList.toggle('on', j===i)); x.querySelectorAll(':scope > .pm-p').forEach((z,j)=>z.style.display = j===i ? '' : 'none'); }
+function pmDet(k, title, body, sub){ let o = []; try{ o = LS.get('ab_pmopen', ['eq','k']) || []; }catch(e){}
+  return `<details class="prob-card pm-d"${o.includes(k)?' open':''} ontoggle="pmSave('${k}',this.open)"><summary><h3><span class="dot"></span>${title}</h3>${sub?`<small>${sub}</small>`:''}<i class="pm-ch">⌄</i></summary><div class="pm-b">${body}</div></details>`; }
+function pmSave(k, on){ let o = LS.get('ab_pmopen', ['eq','k']) || []; o = o.filter(x=>x!==k); if(on) o.push(k); LS.set('ab_pmopen', o); }
+
+// 1) Mercados principales: 1X2 (nuestra barra) + doble oportunidad + ambos marcan + empate no apuesta
+function pmMain(p, hn, an){
+  const G = pmGrid(p.lambdaHome, p.lambdaAway), w = pmSum(G,(i,j)=>i>j), d = pmSum(G,(i,j)=>i===j), l = 1-w-d, bt = pmSum(G,(i,j)=>i>0&&j>0);
+  return `<div class="prob-card"><h3><span class="dot"></span>Mercados principales</h3>
+    <div class="pm-s">Resultado · probabilidad y cuota mínima</div>
+    <div class="bar1x2"><span style="width:${pmPc(w)}%; background:var(--over);"></span><span style="width:${pmPc(d)}%; background:var(--draw);"></span><span style="width:${pmPc(l)}%; background:var(--accent);"></span></div>
+    ${x3o([['1 · '+hn, w], ['X · Empate', d], ['2 · '+an, l]])}
+    <div class="pm-s">Doble oportunidad</div>${x3o([['1X', w+d], ['X2', d+l], ['12', w+l]])}
+    <div class="pm-s">Ambos marcan</div>${x3o([['Sí', bt], ['No', 1-bt]])}
+    <div class="pm-s">Empate no apuesta <small>(si empatan te devuelven)</small></div>${x3o([[hn, w/(w+l)], [an, l/(w+l)]])}
+    <div class="lv-stats">"mín" es la cuota justa: si tu casa paga más que eso, la jugada tiene valor.</div></div>`;
+}
+// 2) Goles totales: tabla Más / Menos de 0.5 a 5.5
+function pmGoals(p){
+  const lt = p.lambdaHome + p.lambdaAway;
+  return `<div class="prob-card"><h3><span class="dot"></span>Goles totales</h3><div class="lv-stats" style="margin-top:0">Esperados: <b>${lt.toFixed(2)}</b> goles</div>${pmOUHead()}${[0.5,1.5,2.5,3.5,4.5,5.5].map(L=>pmOU(L, poissonOverHalf(L, lt))).join('')}</div>`;
+}
+// 3) Resultados más probables por resultado + cuántos goles mete cada uno
+function pmScores(p, hn, an){
+  const G = pmGrid(p.lambdaHome, p.lambdaAway), S = []; G.forEach((r,i)=>r.forEach((v,j)=>S.push({i,j,v}))); S.sort((a,b)=>b.v-a.v);
+  const grp = (t, f) => { const L = S.filter(x=>f(x.i,x.j)), tot = L.reduce((s,x)=>s+x.v,0), top = L.slice(0,3), mx = S[0].v;
+    return `<div class="rp-g"><div class="rp-h"><b>${escA(t)}</b><span>${pmPc(tot)}%</span></div>${top.map(x=>`<div class="rp-r"><b>${x.i}–${x.j}</b><div class="rp-bar"><i style="width:${(x.v/mx*100).toFixed(0)}%"></i></div><span>${pmPc(x.v)}%</span></div>`).join('')}</div>`; };
+  const ph = [0,1,2,3].map(k=>poissonP(k,p.lambdaHome)), pa = [0,1,2,3].map(k=>poissonP(k,p.lambdaAway)); ph.push(1-ph.reduce((s,x)=>s+x,0)); pa.push(1-pa.reduce((s,x)=>s+x,0));
+  const mx = Math.max(...ph, ...pa);
+  const cg = ph.map((v,k)=>`<div class="cg-r"><div class="cg-l"><span>${pmPc(v)}%</span><i style="width:${(v/mx*100).toFixed(0)}%"></i></div><b>${k<4?k:'4+'}</b><div class="cg-rr"><i style="width:${(pa[k]/mx*100).toFixed(0)}%"></i><span>${pmPc(pa[k])}%</span></div></div>`).join('');
+  return `<div class="prob-card"><h3><span class="dot"></span>Resultados más probables</h3>${grp('Gana '+hn,(i,j)=>i>j)}${grp('Gana '+an,(i,j)=>i<j)}${grp('Empate',(i,j)=>i===j)}
+    <div class="pm-s" style="margin-top:12px">Cuántos goles mete cada uno</div><div class="cg-h"><span><i class="sw" style="background:var(--home)"></i>${escA(hn)}</span><span>${escA(an)}<i class="sw" style="background:var(--away);margin:0 0 0 5px"></i></span></div>${cg}</div>`;
+}
+// 4) Otros mercados (desplegables)
+function pmOtros(p, hn, an){
+  const lh = p.lambdaHome, la = p.lambdaAway, G = pmGrid(lh, la), S = f => pmSum(G, f);
+  let h = `<div class="pm-tt">Otros mercados</div>`;
+  const eq = (lam) => pmOUHead() + [0.5,1.5,2.5,3.5].map(L=>pmOU(L, poissonOverHalf(L, lam))).join('');
+  h += pmDet('eq', 'Goles por equipo', pmTabs([hn, an], [eq(lh), eq(la)]), `esperados ${lh.toFixed(1)} – ${la.toFixed(1)}`);
+  h += pmDet('pc', 'Portería a cero', [[hn+' no recibe goles', S((i,j)=>j===0)], [hn+' gana sin recibir', S((i,j)=>i>0&&j===0)], [an+' no recibe goles', S((i,j)=>i===0)], [an+' gana sin recibir', S((i,j)=>j>0&&i===0)]].map(([t,v])=>pmLine(t,v)).join(''));
+  h += pmDet('mg', 'Margen de victoria', [[hn+' por 1', S((i,j)=>i-j===1)], [hn+' por 2', S((i,j)=>i-j===2)], [hn+' por 3 o más', S((i,j)=>i-j>=3)], ['Empate', S((i,j)=>i===j)], [an+' por 1', S((i,j)=>j-i===1)], [an+' por 2', S((i,j)=>j-i===2)], [an+' por 3 o más', S((i,j)=>j-i>=3)]].map(([t,v])=>pmLine(t,v)).join(''));
+  h += pmDet('mt', 'Multigol', [[1,2],[1,3],[2,3],[2,4],[3,4],[3,5],[4,6]].map(([a,b])=>pmLine(`Entre ${a} y ${b} goles`, S((i,j)=>i+j>=a&&i+j<=b))).join('') + pmLine('0 o 1 gol', S((i,j)=>i+j<=1)), 'goles del partido');
+  h += pmDet('pi', 'Par / impar', x3o([['Par (0, 2, 4…)', S((i,j)=>(i+j)%2===0)], ['Impar (1, 3, 5…)', S((i,j)=>(i+j)%2===1)]]));
+  const R = (i,j) => i>j?0:i===j?1:2, A = pmGrid(lh*PM_H1, la*PM_H1, 8), B = pmGrid(lh*(1-PM_H1), la*(1-PM_H1), 8);
+  const ht = [0,0,0], hf = [[0,0,0],[0,0,0],[0,0,0]];
+  A.forEach((r,i)=>r.forEach((v,j)=>{ ht[R(i,j)] += v; B.forEach((r2,a)=>r2.forEach((u,b)=>{ hf[R(i,j)][R(i+a,j+b)] += v*u; })); }));
+  const t1 = lh*PM_H1+la*PM_H1, t2 = (lh+la)*(1-PM_H1);
+  h += pmDet('pt', 'Primer tiempo', x3o([['1 · '+hn, ht[0]], ['X · Empate', ht[1]], ['2 · '+an, ht[2]]]) + `<div style="margin-top:10px">${pmOUHead()}${[0.5,1.5,2.5].map(L=>pmOU(L, poissonOverHalf(L, t1))).join('')}</div>`, `esperados ${t1.toFixed(1)} goles`);
+  const mx = Math.max(...hf.flat()), lab = ['1','X','2'];
+  const cell = v => { const a = .07 + .88*v/mx; return `<div class="hc" style="background:color-mix(in srgb, var(--accent) ${Math.round(a*100)}%, transparent);color:${a>.55?'#0b0f17':'var(--ink)'}"><b>${pmPc(v)}%</b><small>${pmOdd(v)}</small></div>`; };
+  h += pmDet('df', 'Descanso / final', `<div class="hm hm3"><div class="ax" style="font-size:9.5px">D↓ F→</div>${lab.map(x=>`<div class="ax">${x}</div>`).join('')}${[0,1,2].map(i=>`<div class="ax">${lab[i]}</div>`+[0,1,2].map(j=>cell(hf[i][j])).join('')).join('')}</div><div class="viz-leg">Filas: cómo van al descanso · columnas: cómo termina. 1 = ${escA(hn)}, X = empate, 2 = ${escA(an)}</div>`);
+  // parte con más goles: goles 1T vs 2T (Poisson de cada parte)
+  let m1 = 0, eqh = 0; for(let x=0;x<=10;x++) for(let y=0;y<=10;y++){ const v = poissonP(x,t1)*poissonP(y,t2); if(x>y) m1+=v; else if(x===y) eqh+=v; }
+  h += pmDet('pg', 'Parte con más goles', x3o([['1er tiempo', m1], ['Igual', eqh], ['2do tiempo', 1-m1-eqh]]));
+  const rg = (L) => [['1 y más de '+L, S((i,j)=>i>j&&i+j>L)], ['1 y menos de '+L, S((i,j)=>i>j&&i+j<L)], ['X y más de '+L, S((i,j)=>i===j&&i+j>L)], ['X y menos de '+L, S((i,j)=>i===j&&i+j<L)], ['2 y más de '+L, S((i,j)=>i<j&&i+j>L)], ['2 y menos de '+L, S((i,j)=>i<j&&i+j<L)]].map(([t,v])=>pmLine(t,v)).join('');
+  const rb = [['1 y ambos marcan', S((i,j)=>i>j&&j>0)], ['X y ambos marcan', S((i,j)=>i===j&&j>0)], ['2 y ambos marcan', S((i,j)=>i<j&&i>0)]].map(([t,v])=>pmLine(t,v)).join('');
+  h += pmDet('rg', 'Resultado + goles', pmTabs(['Línea 1.5','Línea 2.5','Línea 3.5','Ambos marcan'], [rg(1.5), rg(2.5), rg(3.5), rb]), '1 = '+hn+' · 2 = '+an);
+  h += `<div id="pmSt"></div>`;
+  return h;
+}
+// 5) Córners, remates, remates al arco, faltas y tarjetas: Total / Local / Visitante / Quién tiene más
+const PM_ST = [{k:'k', t:'Córners', f:1, r:10, more:'Más córners'}, {k:'sh', t:'Remates', f:5, r:18, more:'Más remates'}, {k:'so', t:'Remates al arco', f:1, r:12, more:'Más al arco'}, {k:'fo', t:'Faltas', f:4, r:30, more:'Más faltas'}, {k:'ca', t:'Tarjetas', f:2, r:6, more:'Más tarjetas'}];
+function pmLam(M){ // λ por equipo: lo que hace él y lo que le dejan hacer al rival (últimos 10)
+  const fx = M.k==='so' ? PB_M[1] : M.k==='k' ? PB_M[0] : M.k==='sh' ? PB_M[5] : M.k==='fo' ? PB_M[4] : PB_M[2];
+  if(!PB.hid || !PB.aid || !pbHas(PB.hid, PB.aid)) return null;
+  const A = pbGames(PB.hid).slice(0,10), B = pbGames(PB.aid).slice(0,10), av = (G,s) => { const v = G.map(g=>fx.f(s==='us'?g.us:g.them)).filter(x=>x!=null); return v.length>=3 ? v.reduce((a,x)=>a+x,0)/v.length : null; };
+  const hu = av(A,'us'), ht = av(A,'them'), au = av(B,'us'), at = av(B,'them'); if(hu==null || au==null) return null;
+  return [ht==null||at==null ? hu : (hu+at)/2, ht==null||at==null ? au : (au+ht)/2, 'datos ESPN · últimos 10'];
+}
+function pmStHTML(){
+  const L = curFixture && LEAGUES.find(l=>l.id===curFixture.lid); if(!L) return '';
+  const [hn, an] = L.fixtures[curFixture.idx], H = L.teams[hn], A = L.teams[an];
+  let out = '';
+  for(const M of PM_ST){
+    let lam = pmLam(M);
+    if(!lam && M.k==='k' && H && A) lam = [H.corners, A.corners, H.estK||A.estK ? 'estimación' : 'promedio de la temporada'];
+    if(!lam && M.k==='ca' && H && A) lam = [H.cards, A.cards, H.estC||A.estC ? 'estimación' : 'promedio de la temporada'];
+    if(!lam){ out += pmDet(M.k, M.t, `<div class="pl-none">${PB.hid ? 'Cargando las estadísticas de ESPN…' : 'Se calcula cuando ESPN publica las estadísticas de estos equipos.'}</div>`); continue; }
+    const [lh, la, src] = lam, N = Math.ceil((lh+la)*3+10), dh = nbDist(lh, M.r, N), da = nbDist(la, M.r, N), dt = new Array(N+1).fill(0);
+    dh.forEach((x,i)=>da.forEach((y,j)=>{ if(i+j<=N) dt[i+j] += x*y; }));
+    const over = (d, ln) => { let s = 0; for(let k=Math.floor(ln)+1;k<d.length;k++) s += d[k]; return s; };
+    const lines = mu => { const b = Math.round(mu); return [b-1.5, b-0.5, b+0.5, b+1.5].filter(x=>x>0); };
+    const tab = (d, mu) => pmOUHead() + lines(mu).map(ln=>pmOU(ln, over(d, ln))).join('');
+    let gh = 0, eqv = 0; dh.forEach((x,i)=>da.forEach((y,j)=>{ if(i>j) gh += x*y; else if(i===j) eqv += x*y; }));
+    const tiles = `<div class="num-grid" style="margin-bottom:8px"><div class="num-tile"><div class="plain-v">${lh.toFixed(1)}</div><div class="l">${escA(hn)}</div></div><div class="num-tile"><div class="plain-v">${la.toFixed(1)}</div><div class="l">${escA(an)}</div></div><div class="num-tile"><div class="plain-v">${(lh+la).toFixed(1)}</div><div class="l">Total esperado</div></div></div>`;
+    out += pmDet(M.k, M.t, tiles + pmTabs(['Total', 'Local', 'Visitante', M.more], [tab(dt, lh+la), tab(dh, lh), tab(da, la), x3o([[hn, gh], ['Igual', eqv], [an, 1-gh-eqv]])]) + `<div class="lv-stats">${src}</div>`, `esperados ${(lh+la).toFixed(1)}`);
+  }
+  return out;
+}
+function pmStRender(){ const el = document.getElementById('pmSt'); if(!el) return; const y = window.scrollY; el.innerHTML = pmStHTML(); window.scrollTo(0, y); }
+
 function x3HTML(items){
   const mx = Math.max(...items.map(x=>x[1]));
   return `<div class="x3 n${items.length}">${items.map(([l,v])=>`<div class="${v===mx?'fav':''}"><small>${escA(l)}</small><b>${v}%</b></div>`).join('')}</div>`;
@@ -5726,7 +5854,7 @@ const PB_NOTE = `<div class="pb-note"><svg width="14" height="14" viewBox="0 0 2
 function pjHead(sp, id){ const lg = {futbol:'soccer', nba:'nba', ncaa:'mens-college-basketball', mlb:'mlb', nhl:'nhl'}[sp]; const pid = String(id||'').split('|')[0]; return lg && /^\d+$/.test(pid) ? `https://a.espncdn.com/i/headshots/${lg}/players/full/${pid}.png` : ''; }
 // v38.1 · al tocar un mercado la fila de botones se queda donde estaba (no vuelve al inicio)
 function pbKeep(id, fn){ const el = document.getElementById(id), q = el && el.querySelector('.pk-sec'), sl = q ? q.scrollLeft : 0; fn(); const q2 = el && el.querySelector('.pk-sec'); if(q2) q2.scrollLeft = sl; }
-function pbRender(){ pbKeep('pbBox', pbRender0); pjRender(); }
+function pbRender(){ pbKeep('pbBox', pbRender0); pjRender(); if(PB.kind==='f') pmStRender(); }
 function pbRender0(){
   const el = document.getElementById('pbBox'); if(!el) return;
   let b = `<h3><span class="dot"></span>Estadísticas por partido</h3>`;
@@ -6115,19 +6243,7 @@ function openMatch(leagueId, idx){
     <div class="prob-card" id="oddBox"></div>
     <div class="prob-card" id="wxBox" style="display:none"></div>
     <div class="prob-card" id="lnBox" style="display:none"></div>
-    <div class="prob-card">
-      <h3><span class="dot"></span>Resultado 1X2</h3>
-      <div class="bar1x2">
-        <span style="width:${p.winPct}%; background:var(--over);"></span>
-        <span style="width:${p.drawPct}%; background:var(--draw);"></span>
-        <span style="width:${p.lossPct}%; background:var(--accent);"></span>
-      </div>
-      <div class="bar1x2-labels">
-        <div><div class="v">${p.winPct}%</div><div class="l">Gana ${homeName}</div></div>
-        <div><div class="v">${p.drawPct}%</div><div class="l">Empate</div></div>
-        <div><div class="v">${p.lossPct}%</div><div class="l">Gana ${awayName}</div></div>
-      </div>
-    </div>
+    ${pmMain(p, homeName, awayName)}
     ${PREM() ? bestOptsHTML(league, league.fixtures[idx]) : ''}
 
     ${PREM() ? `
@@ -6145,9 +6261,11 @@ function openMatch(leagueId, idx){
         <div class="num-tile"><div class="plain-v">${(p.lambdaHome+p.lambdaAway).toFixed(1)}</div><div class="l">Goles esperados</div></div>
       </div>
     </div>
+    ${pmGoals(p)}
     ${golesViz(p, homeName, awayName)}
-
-    <div class="prob-card">
+    ${pmScores(p, homeName, awayName)}
+    ${pmOtros(p, homeName, awayName)}
+    <div class="prob-card" style="display:none">
       <h3><span class="dot"></span>Tarjetas amarillas</h3>
       <div class="num-grid">
         <div class="num-tile"><div class="plain-v">${home.cards.toFixed(1)}</div><div class="l">${homeName}${home.estC?" (est.)":""}</div></div>
@@ -6158,7 +6276,7 @@ function openMatch(leagueId, idx){
       </div>
     </div>
 
-    <div class="prob-card">
+    <div class="prob-card" style="display:none">
       <h3><span class="dot"></span>Córners</h3>
       <div class="num-grid">
         <div class="num-tile"><div class="plain-v">${home.corners.toFixed(1)}</div><div class="l">${homeName}${home.estK?" (est.)":""}</div></div>
@@ -6169,7 +6287,7 @@ function openMatch(leagueId, idx){
       </div>
     </div>
 
-    ${playersHTML(league, homeName, awayName, home, away, p)}` : abLockCard('Goles, ambos anotan, tarjetas, córners y jugadores')}
+    ${playersHTML(league, homeName, awayName, home, away, p)}` : abLockCard('Goles, resultados, córners, remates, tarjetas, otros mercados y jugadores')}
 
     </div>
     <div class="prob-card sec sec-a" id="ulBox"></div>
@@ -6195,7 +6313,7 @@ function openMatch(leagueId, idx){
       Es una estimación estadística, no garantiza el resultado.
     </div>
   `;
-  document.getElementById('detailContent').innerHTML = html; abOddsLast();
+  document.getElementById('detailContent').innerHTML = html; abOddsLast(); if(PREM()) pmStRender();
   dtSec(LS.get('ab_dtsec','p'), true);
   homeHide();
   document.getElementById('detail').classList.add('show');
