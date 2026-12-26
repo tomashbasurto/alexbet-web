@@ -26,6 +26,9 @@ const ymd = d => d.toISOString().slice(0, 10).replace(/-/g, '');
 (async () => {
   let S = {v: 1, ev: {}};
   try { S = JSON.parse(fs.readFileSync(FILE, 'utf8')); } catch (e) {}
+  // v81 · ESPN pone 0 en todo cuando no registró el partido (ligas chicas): eso es "sin datos", no "0 córners"
+  const vacio = r => Array.isArray(r) && [1, 2, 3, 6].every(i => !r[i]);
+  const sinCero = ev => { let n = 0; for (const r of Object.values(ev || {})) if (vacio(r[6]) && vacio(r[7])) { r[6] = r[6].map((v, i) => i ? null : v); r[7] = r[7].map((v, i) => i ? null : v); n++; } return n; };
   const lim = Date.now() - DAYS * 864e5, names = new Set();
   // 1) partidos terminados de cada liga (por tramos de 30 días)
   const todo = [], T0 = Date.now(), seen = new Set(), LGT = {};
@@ -124,10 +127,13 @@ const ymd = d => d.toISOString().slice(0, 10).replace(/-/g, '');
     if (Date.now() - T0 > 24 * 60e3) { console.log('Enfrentamientos: faltan', h2todo.length - i, 'para la próxima vuelta'); break; }
     await Promise.all(h2todo.slice(i, i + 8).map(async ([code, e, H, A, ev, id]) => { const b = await boxOf(code, e, H, A); if (!b) return; ev[id][3] = b[0]; ev[id][4] = b[1]; h2ok++; }));
   }
+  for (const {out} of Object.values(LGT)) if (out) sinCero(out.ev);
   for (const {out} of Object.values(LGT)) if (out && Object.keys(out.ev).length) fs.writeFileSync(out.f, JSON.stringify({t: Date.now(), ev: out.ev}));
   console.log('Enfrentamientos: partidos', h2todo.length, 'por completar · completados', h2ok);
   // 3) limpiar y guardar
   for (const [id, r] of Object.entries(S.ev)) if (r[0] < lim) delete S.ev[id];
+  console.log('Partidos sin estadísticas reales (ceros) marcados como vacíos:', sinCero(S.ev));
+
   S.t = Date.now(); S.keys = ['goles', 'corners', 'tirosArco', 'tiros', 'amarillas', 'rojas', 'faltas', 'posesion', 'fuerasDeJuego'];
   fs.writeFileSync(FILE, JSON.stringify(S));
   // v78 · además, partido a partido repartido en 64 archivos por equipo (st/NN.json): al abrir un partido la app baja solo los 2 que necesita (~15 KB en vez de 370 KB)
