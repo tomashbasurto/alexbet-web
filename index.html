@@ -872,6 +872,11 @@ details.bt-bk > summary{ list-style:none; cursor:pointer; } details.bt-bk > summ
 .pm-tg{ display:flex; gap:4px; background:rgba(255,255,255,.04); border:1px solid var(--line); border-radius:12px; padding:3px; margin-bottom:8px; } .pm-tg button{ flex:1; min-width:0; padding:7px 4px; border:0; border-radius:9px; background:transparent; color:var(--ink-dim); font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .pm-tg button.on{ background:color-mix(in srgb, var(--accent) 18%, transparent); color:var(--ink); font-weight:700; }
 .pm-o{ display:block; font-size:10px; color:var(--ink-dim); font-weight:500; }
 .hm.hm3{ grid-template-columns:34px repeat(3,1fr); } .hm.hm3 .hc{ padding:10px 2px; }
+.h2-r{ display:flex; align-items:center; gap:10px; padding:9px 0; border-top:1px solid var(--line); cursor:pointer; font-size:13px; } .h2-r .fd{ flex:none; }
+.h2-m{ flex:1; min-width:0; } .h2-d{ display:flex; align-items:center; gap:6px; font-size:11px; color:var(--ink-dim); margin-top:3px; } .h2-t{ display:flex; gap:4px; overflow:hidden; white-space:nowrap; font-size:13.5px; } .h2-t span{ overflow:hidden; text-overflow:ellipsis; min-width:0; } .h2-t span.w{ color:var(--accent); font-weight:700; } .h2-t span.me{ font-weight:700; } .h2-t i{ font-style:normal; color:var(--ink-dim); flex:none; }
+.h2-lg{ flex:none; max-width:150px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-style:normal; font-size:10.5px; color:var(--ink-dim); border:1px solid var(--line); border-radius:99px; padding:1px 7px; } .h2-s{ flex:none; width:36px; text-align:right; font:700 14px var(--font-head); }
+.h2-ks{ display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin:10px 0 2px; } .h2-k{ background:rgba(255,255,255,.035); border:1px solid var(--line); border-radius:12px; padding:8px 6px; text-align:center; } .h2-k b{ display:block; font:800 17px var(--font-head); color:var(--accent); } .h2-k small{ display:block; font-size:10.5px; color:var(--ink-dim); margin-top:1px; } .h2-k .gt-bar{ margin-top:6px; }
+.h2-tn{ display:flex; flex-direction:column; font:700 14px var(--font-head); margin:4px 0 2px; } .h2-tn span{ font:500 11.5px var(--font-body,Inter); color:var(--ink-dim); margin-top:2px; } .h2-tn b{ font-weight:700; color:var(--ink); } .h2-tn b.g{ color:#34d399; } .h2-tn b.p{ color:#f87171; }
 .usf{ display:flex; align-items:center; justify-content:center; gap:5px; margin-top:5px; font-size:10.5px; color:var(--ink-dim); } .usf-b{ width:44px; height:5px; border-radius:3px; background:rgba(248,113,113,.55); overflow:hidden; } .usf-b i{ display:block; height:100%; background:var(--over,#34d399); } .usf b{ font-size:10.5px; } .usf b.g{ color:#34d399; } .usf b.p{ color:#f87171; }
 .pp-sub{ display:flex; align-items:center; justify-content:flex-end; gap:5px; margin-top:4px; } .pp-sub small{ font:500 10.5px var(--font-body,Inter); color:var(--ink-dim); white-space:nowrap; }
 .pick-row{ gap:8px; } .pick-row .pk-duo{ width:40px; height:32px; } .pick-row .pk-duo .cm{ width:23px; height:23px; font-size:9px; }
@@ -5854,7 +5859,7 @@ const PB_NOTE = `<div class="pb-note"><svg width="14" height="14" viewBox="0 0 2
 function pjHead(sp, id){ const lg = {futbol:'soccer', nba:'nba', ncaa:'mens-college-basketball', mlb:'mlb', nhl:'nhl'}[sp]; const pid = String(id||'').split('|')[0]; return lg && /^\d+$/.test(pid) ? `https://a.espncdn.com/i/headshots/${lg}/players/full/${pid}.png` : ''; }
 // v38.1 · al tocar un mercado la fila de botones se queda donde estaba (no vuelve al inicio)
 function pbKeep(id, fn){ const el = document.getElementById(id), q = el && el.querySelector('.pk-sec'), sl = q ? q.scrollLeft : 0; fn(); const q2 = el && el.querySelector('.pk-sec'); if(q2) q2.scrollLeft = sl; }
-function pbRender(){ pbKeep('pbBox', pbRender0); pjRender(); if(PB.kind==='f') pmStRender(); }
+function pbRender(){ pbKeep('pbBox', pbRender0); pjRender(); if(PB.kind==='f'){ pmStRender(); if(H2F && H2F.h===PB.h) h2hFutRender(); } }
 function pbRender0(){
   const el = document.getElementById('pbBox'); if(!el) return;
   let b = `<h3><span class="dot"></span>Estadísticas por partido</h3>`;
@@ -6063,20 +6068,62 @@ function pjRender0(){
     ${PJ.prog?`<div class="lv-stats">${PJ.prog}</div>`:''}${PB_NOTE}`;
   el.innerHTML = b;
 }
+// v83 · Cara a cara: enfrentamientos (ganador resaltado, liga y marcador), resumen con barras y últimos partidos de cada uno
+const h2Lg = lid => { const L = LEAGUES.find(l=>l.id===lid); return String((L && (L.short || L.name)) || (SRC[lid] && SRC[lid].name) || '').replace(/\s*\(.*\)\s*$/,''); };
+const h2Dt = d => { const [y,m,dd] = String(d).slice(0,10).split('-'); return `${dd}/${m}/${String(y).slice(2)}`; };
+function h2Row(x, me){ // x: {date,h,a,gh,ga,lid,slug,fid,hm(bool: me es local)}
+  const ix = mhReg({sp:'futbol', lid:x.lid, slug:x.slug||(SRC[x.lid]||{}).espn, fid:x.fid, date:x.date, h:x.h, a:x.a, score:`${x.gh}-${x.ga}`, lname:h2Lg(x.lid), from:curFixture});
+  const wh = x.gh>x.ga, wa = x.ga>x.gh, lg = h2Lg(x.lid);
+  let badge = '';
+  if(me!=null){ const us = x.hm ? x.gh : x.ga, th = x.hm ? x.ga : x.gh, o = us>th?'G':us<th?'P':'E'; badge = `<span class="fd ${o}">${o}</span>`; }
+  const nm = (n, w, mine) => `<span class="${w?'w':''}${mine?' me':''}">${escA(n)}</span>`;
+  return `<div class="h2-r" onclick="mhOpen(${ix})">${badge}<div class="h2-m"><div class="h2-t">${nm(x.h, wh, me!=null && x.hm)}<i>–</i>${nm(x.a, wa, me!=null && !x.hm)}</div><small class="h2-d">${h2Dt(x.date)}${lg?` <em class="h2-lg">${escA(lg)}</em>`:''}</small></div><b class="h2-s">${x.gh}–${x.ga}</b><span class="mh-go">›</span></div>`;
+}
+function h2Sum(L, hn, an){ // resumen de una lista de partidos
+  const n = L.length, g = L.reduce((t,x)=>t+x.gh+x.ga,0)/n, c = f => L.filter(f).length;
+  const tile = (t, k, sub) => `<div class="h2-k"><b>${t}</b><small>${sub}</small>${k!=null?`<div class="gt-bar"><i style="width:${Math.round(k/n*100)}%"></i></div>`:''}</div>`;
+  return `<div class="h2-ks">${tile(g.toFixed(2), null, 'media de goles')}${tile(c(x=>x.gh+x.ga>1)+'/'+n, c(x=>x.gh+x.ga>1), 'más 1.5')}${tile(c(x=>x.gh+x.ga>2)+'/'+n, c(x=>x.gh+x.ga>2), 'más 2.5')}${tile(c(x=>x.gh>0&&x.ga>0)+'/'+n, c(x=>x.gh>0&&x.ga>0), 'ambos marcan')}</div>`;
+}
+// últimos partidos de un equipo: primero los de ESPN (todas las competiciones que seguimos), si no, los de la liga
+function h2Last(id, name, team, lid){
+  let out = [];
+  if(id && pbHas(id)) out = pbGames(id).map(g=>({date:new Date(g.ts).toISOString().slice(0,10), h:g.home?name:g.opp, a:g.home?g.opp:name, gh:g.home?g.us[0]:g.them[0], ga:g.home?g.them[0]:g.us[0], lid:g.lid, slug:g.slug, fid:'e'+g.id, hm:g.home}));
+  if(out.length<5 && team && team.lastMatches) out = team.lastMatches.map(m=>{ const [u,t] = String(m.score).split('-').map(Number), hm = m.where==='H';
+    return {date:m.date||'', h:hm?name:m.opponent, a:hm?m.opponent:name, gh:hm?u:t, ga:hm?t:u, lid, fid:m.fid, hm}; }).filter(x=>!isNaN(x.gh));
+  return out.sort((a,b)=>b.date.localeCompare(a.date));
+}
+function h2Team(name, G){
+  if(!G.length) return `<div class="h2-tn">${escA(name)}</div><div class="pl-none">Sin partidos cargados.</div>`;
+  const L = G.slice(0,10), w = L.filter(x=>(x.hm?x.gh>x.ga:x.ga>x.gh)).length, d = L.filter(x=>x.gh===x.ga).length, gf = L.reduce((t,x)=>t+(x.hm?x.gh:x.ga),0)/L.length, ga = L.reduce((t,x)=>t+(x.hm?x.ga:x.gh),0)/L.length;
+  return `<div class="h2-tn">${escA(name)}<span><b class="g">${w}G</b> <b>${d}E</b> <b class="p">${L.length-w-d}P</b> · ${gf.toFixed(1)} a favor · ${ga.toFixed(1)} en contra</span></div>${L.map(x=>h2Row(x, true)).join('')}`;
+}
 function h2hFutRender(){
   const el = document.getElementById('h2hBox'); if(!el) return;
-  const L = H2F.list.slice().sort((x,y)=>y.date.localeCompare(x.date)).slice(0,8);
-  let b = `<h3><span class="dot"></span>Enfrentamientos directos</h3>`;
-  if(!L.length){ el.innerHTML = b + `<div class="pl-none">${H2F.loading?'Buscando enfrentamientos…':'No hay enfrentamientos guardados entre estos equipos.'}</div>`; return; }
-  const won = n => L.filter(x=>(sameTeam(x.h,n)&&x.gh>x.ga)||(sameTeam(x.a,n)&&x.ga>x.gh)).length, wh = won(H2F.h), wa = won(H2F.a), dr = L.length-wh-wa;
-  const goals = L.reduce((t,x)=>t+x.gh+x.ga,0)/L.length, btts = L.filter(x=>x.gh>0&&x.ga>0).length;
-  b += `<div class="h2h-top"><div><b>${wh}</b><small>${escA(H2F.h)}</small></div><div><b>${dr}</b><small>Empates</small></div><div><b>${wa}</b><small>${escA(H2F.a)}</small></div></div>
-    <div class="lv-stats" style="justify-content:center;margin-top:0">Goles por partido: <b>${goals.toFixed(1)}</b> · Ambos anotaron: <b>${btts}/${L.length}</b></div>`;
-  b += L.map(x=>{ const ix = mhReg({sp:'futbol', lid:x.lid, slug:x.slug||(SRC[x.lid]||{}).espn, fid:x.fid, date:x.date, h:x.h, a:x.a, score:`${x.gh}-${x.ga}`, lname:x.lname||''});
-    const wn = x.gh>x.ga ? x.h : x.ga>x.gh ? x.a : '';
-    return `<div class="h2h-r" onclick="mhOpen(${ix})" style="cursor:pointer"><span class="h2h-w ${wn? (sameTeam(wn,H2F.h)?'a':'b') : 'b'}">${wn?escA(wn).slice(0,14):'Empate'}</span><div style="flex:1"><b>${escA(x.h)} ${x.gh}-${x.ga} ${escA(x.a)}</b><small>${x.date.split('-').reverse().join('/')}${x.lname?' · '+escA(x.lname):''} · ver estadísticas</small></div><span class="mh-go">›</span></div>`; }).join('');
+  const y = window.scrollY, hn = H2F.h, an = H2F.a;
+  // enfrentamientos: los de ESPN y los de nuestros datos (sin repetir fecha)
+  const all = H2F.list.slice();
+  if(PB.kind==='f' && PB.hid && PB.aid && PB.h===hn && pbHas(PB.hid)) pbGames(PB.hid).filter(g=>g.oppId===PB.aid).forEach(g=>{ const d = new Date(g.ts).toISOString().slice(0,10); if(all.some(x=>Math.abs(Date.parse(x.date)-Date.parse(d))<2*864e5)) return;
+    all.push({fid:'e'+g.id, date:d, h:g.home?hn:an, a:g.home?an:hn, gh:g.home?g.us[0]:g.them[0], ga:g.home?g.them[0]:g.us[0], lid:g.lid, slug:g.slug}); });
+  const L = all.sort((x,y)=>y.date.localeCompare(x.date)).slice(0,10);
+  let b = `<div class="prob-card"><h3><span class="dot"></span>Cara a cara</h3>`;
+  if(!L.length) b += `<div class="pl-none">${H2F.loading?'Buscando enfrentamientos…':'No hay enfrentamientos guardados entre estos equipos.'}</div>`;
+  else {
+    const won = n => L.filter(x=>(sameTeam(x.h,n)&&x.gh>x.ga)||(sameTeam(x.a,n)&&x.ga>x.gh)).length, wh = won(hn), wa = won(an), dr = L.length-wh-wa, P = v => (v/L.length*100).toFixed(1);
+    b += `<div class="h2h-top"><div><b style="color:var(--over)">${wh}</b><small>${escA(hn)}</small></div><div><b>${dr}</b><small>Empates</small></div><div><b style="color:var(--accent)">${wa}</b><small>${escA(an)}</small></div></div>
+      <div class="bar1x2" style="margin:0 0 6px"><span style="width:${P(wh)}%;background:var(--over)"></span><span style="width:${P(dr)}%;background:var(--draw)"></span><span style="width:${P(wa)}%;background:var(--accent)"></span></div>
+      ${h2Sum(L, hn, an)}<div class="pm-s">Últimos ${L.length} enfrentamientos</div>${L.map(x=>h2Row(x)).join('')}`;
+  }
   if(H2F.loading) b += `<div class="lv-stats">Buscando más en ESPN…</div>`;
-  el.innerHTML = b;
+  // últimos partidos de cada uno: todos, o solo de local (el local) y de visita (el visitante)
+  const Lg = LEAGUES.find(l=>l.id===H2F.lid) || {teams:{}}, okId = PB.kind==='f' && PB.h===hn;
+  const GH = h2Last(okId?PB.hid:null, hn, Lg.teams[hn], H2F.lid), GA = h2Last(okId?PB.aid:null, an, Lg.teams[an], H2F.lid);
+  const both = (A, B) => h2Team(hn, A) + `<div style="height:12px"></div>` + h2Team(an, B);
+  b += `</div><div class="prob-card"><h3><span class="dot"></span>Últimos partidos</h3>` + pmTabs(['Todos', 'Local · Visitante'], [both(GH, GA), both(GH.filter(x=>x.hm), GA.filter(x=>!x.hm))]) +
+    `<div class="lv-stats">Verde = ganó · rojo = perdió · gris = empate. Toca un partido para ver sus estadísticas.</div>`;
+  const cara = (PB.kind==='f' && PB.h===hn) ? pbCara() : '';
+  b += `</div>`;
+  if(cara) b += `<div class="prob-card"><h3><span class="dot"></span>Promedio de los últimos 10</h3>${cara}</div>`;
+  el.innerHTML = b; window.scrollTo(0, y);
 }
 function lastMatchHTML(teamName, team, lid){
   if(team.lastMatches){
@@ -6291,7 +6338,7 @@ function openMatch(leagueId, idx){
 
     </div>
     <div class="prob-card sec sec-a" id="ulBox"></div>
-    <div class="prob-card sec sec-h" id="h2hBox"></div>
+    <div class="sec sec-h" id="h2hBox"></div>
     <div class="prob-card sec sec-e" id="pbBox"></div>
     <div class="prob-card sec sec-j" id="pjBox"></div>
     <div class="sec sec-f"><div class="prob-card" id="posBox" style="display:none"></div></div>
