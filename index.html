@@ -876,6 +876,42 @@ details.bt-bk > summary{ list-style:none; cursor:pointer; } details.bt-bk > summ
 .ed-steps b{ display:block; font-size:13.5px; } .ed-steps small{ display:block; font-size:12px; color:var(--ink-dim); margin-top:1px; line-height:1.35; }
 .matchup-hero .team-big{ flex:none; } .matchup-hero .center-vs{ flex:1 1 auto; min-width:0; } .matchup-hero .ko-big small{ white-space:normal; }
 .ed-note{ margin-top:10px; font-size:11.5px; color:var(--ink-dim); }
+
+
+.hm{ display:grid; grid-template-columns:18px repeat(5,1fr); gap:4px; } .hm .ax{ font-size:11px; color:var(--ink-dim); display:grid; place-items:center; }
+.hc{ border-radius:8px; padding:6px 0; text-align:center; font-size:12.5px; } .hc b{ font-weight:800; } .hc small{ display:block; font-size:10.5px; opacity:.85; }
+.gbs{ display:flex; align-items:flex-end; gap:8px; height:124px; } .gb{ flex:1; text-align:center; font-size:11.5px; color:var(--ink); }
+.gb i{ display:block; border-radius:6px 6px 2px 2px; margin:3px 0; background:color-mix(in srgb, var(--ink-dim) 45%, transparent); } .gb i.ov{ background:var(--accent); } .gb em{ font-style:normal; color:var(--ink-dim); }
+.viz-leg{ display:flex; flex-wrap:wrap; gap:6px 14px; font-size:12px; color:var(--ink-dim); margin-top:8px; }
+.sw{ display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:5px; vertical-align:-1px; background:color-mix(in srgb, var(--ink-dim) 45%, transparent); } .sw.ov{ background:var(--accent); }
+
+.cara{ margin-top:14px; padding-top:12px; border-top:1px solid var(--line); }
+.cara-h{ display:grid; grid-template-columns:1fr auto 1fr; gap:6px; font-size:12px; color:var(--ink-dim); margin-bottom:4px; } .cara-h span:last-child{ text-align:right; } .cara-h span:nth-child(2){ text-align:center; font-size:11px; }
+.dv{ display:grid; grid-template-columns:36px 1fr 36px; gap:2px 8px; align-items:center; margin:7px 0; } .dv small{ grid-column:1/4; text-align:center; font-size:11.5px; color:var(--ink-dim); }
+.dv b{ font-size:14px; text-align:center; } .dvb{ display:flex; gap:2px; height:8px; border-radius:5px; overflow:hidden; background:var(--track); }
+.dvb .l, .sw.l{ background:var(--home); } .dvb .r, .sw.r{ background:var(--away); }
+
+.ldh{ margin-top:12px; padding-top:10px; border-top:1px solid var(--line); } .ldh-t{ font-size:12px; color:var(--ink-dim); margin-bottom:6px; }
+.ldh-x{ display:flex; justify-content:space-between; font-size:10.5px; color:var(--ink-dim); margin-top:2px; }
+
+/* v79 · legibilidad: los textos secundarios más chicos suben ~1 px (en el celular al sol se leían mal) */
+.datechip .dow, .ko span, .pl-main small, .pl-proj, .pl-nm small, .va-n small, .al-h small, .lm-st span, .mh-grid small, .cd-hd span{ font-size:11px; }
+.qp .l, .va-c small, .pb-lab div, .pj-chip small, .nb-lc small, .crn-ln .nb-lc small{ font-size:10.5px; }
+.pk-line .t small, .ring-item .l, .bar1x2-labels .l, .cd-r small, .pb-b span, .op-pc small, .mh-main small, .cb-big small, .lvl-key, .nb-tabs button small, .nb-hd{ font-size:11.5px; }
+.bo-row small{ font-size:11.5px; line-height:1.35; }
+/* v79 · diseño: casillas de probabilidad, racha y confianza */
+.x3{ display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:12px; } .x3.n2{ grid-template-columns:1fr 1fr; }
+.x3 > div{ background:rgba(255,255,255,.035); border:1px solid var(--line); border-radius:12px; text-align:center; padding:6px 4px 7px; min-width:0; }
+.x3 small{ display:block; font-size:11.5px; color:var(--ink-dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.x3 b{ display:block; font-family:var(--font-head); font-size:17px; font-weight:800; margin-top:1px; }
+.x3 > div.fav{ border-color:color-mix(in srgb, var(--accent) 70%, transparent); background:color-mix(in srgb, var(--accent) 9%, transparent); }
+.x3 > div.fav b{ color:var(--accent); }
+.fdots{ display:flex; gap:3px; justify-content:center; margin-top:5px; }
+.fd{ width:16px; height:16px; border-radius:4px; font-size:9.5px; font-weight:800; display:grid; place-items:center; color:#0b0f17; }
+.fd.G{ background:#34d399; } .fd.E{ background:#94a3b8; } .fd.P{ background:#f87171; }
+.cbars{ display:inline-flex; gap:2px; margin:0 6px; vertical-align:-1px; } .cbars i{ width:4px; height:11px; border-radius:2px; background:rgba(148,163,184,.35); } .cbars i.on{ background:var(--accent); }
+.cp-l{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .cp-chip i{ flex:none; } .cp-chip b{ flex:none; } .cpick .cp-more{ flex:none; }
+.cp-chip em{ font-style:normal; font-size:11.5px; color:var(--ink-dim); margin-left:6px; white-space:nowrap; }
 </style>
 </head>
 <body>
@@ -998,13 +1034,38 @@ function bestOptsHTML(league, f){
   let pk = null; try{ pk = matchPicks(league, f); }catch(e){}
   const L = (pk && pk.picks || []).slice().sort((x,y)=>y.prob-x.prob).slice(0,3); if(!L.length) return '';
   return `<div class="prob-card"><h3><span class="dot"></span>Mejores opciones<span class="lvl-key"><i style="background:var(--over)"></i>alta <i style="background:var(--mid)"></i>media <i style="background:var(--low)"></i>baja</span></h3>` +
-    L.map(k=>`<div class="bo-row"><i style="background:${lvlC(k.prob)}"></i><div class="t">${k.label}<small>${k.why||''}</small></div><b style="color:${lvlC(k.prob)}">${k.prob}%</b>${pkBtn(pkReg('futbol', league.id, f[0], f[1], f[2], pkTs(f[2], league.utcOffset), null, k))}</div>`).join('') + `</div>`;
+    L.map(k=>`<div class="bo-row"><i style="background:${lvlC(k.prob)}"></i><div class="t">${k.label}<small>${String(k.why||'').replace(/cuota mínima/g,'mín')}</small></div><b style="color:${lvlC(k.prob)}">${k.prob}%</b>${pkBtn(pkReg('futbol', league.id, f[0], f[1], f[2], pkTs(f[2], league.utcOffset), null, k))}</div>`).join('') + `</div>`;
 }
 function abOddsLast(){ const wx = document.getElementById('wxBox'); if(wx && wx.parentNode) wx.parentNode.appendChild(wx); const ob = document.getElementById('oddBox'); if(ob && ob.parentNode) ob.parentNode.appendChild(ob); }
+// v79 · diseño: probabilidades en casillas (favorito resaltado), racha de 5 y barritas de confianza
+// v79 · mapa de marcadores (0–4 × 0–4) y barras del total de goles, con los goles esperados del modelo
+function golesViz(p, hn, an){
+  const lh = p.lambdaHome, la = p.lambdaAway, P = (k,l) => poissonP(k,l);
+  const g = [0,1,2,3,4].map(i=>[0,1,2,3,4].map(j=>P(i,lh)*P(j,la))), mx = Math.max(...g.flat());
+  const cell = (i,j) => { const v = g[i][j], a = .07 + .88*v/mx; return `<div class="hc" style="background:color-mix(in srgb, var(--accent) ${Math.round(a*100)}%, transparent);color:${a>.55?'#0b0f17':'var(--ink)'}"><b>${i}-${j}</b><small>${Math.round(v*100)}%</small></div>`; };
+  const hm = `<div class="hm"><div></div>${[0,1,2,3,4].map(j=>`<div class="ax">${j}</div>`).join('')}${[0,1,2,3,4].map(i=>`<div class="ax">${i}</div>`+[0,1,2,3,4].map(j=>cell(i,j)).join('')).join('')}</div>`;
+  const lt = lh+la, tot = [0,1,2,3,4].map(k=>P(k,lt)); tot.push(Math.max(0,1-tot.reduce((s,x)=>s+x,0)));
+  const tm = Math.max(...tot), o25 = Math.round((tot[3]+tot[4]+tot[5])*100);
+  const bars = tot.map((v,k)=>`<div class="gb"><span>${Math.round(v*100)}%</span><i style="height:${Math.max(3,Math.round(v/tm*84))}px" class="${k>=3?'ov':''}"></i><em>${k<5?k:'5+'}</em></div>`).join('');
+  return `<div class="prob-card"><h3><span class="dot"></span>Marcador más probable</h3>${hm}
+    <div class="viz-leg">Filas: goles de ${escA(hn)} · columnas: goles de ${escA(an)}</div></div>
+    <div class="prob-card"><h3><span class="dot"></span>Total de goles</h3><div class="gbs">${bars}</div>
+    <div class="viz-leg"><span><i class="sw ov"></i>Más de 2.5 · ${o25}%</span><span><i class="sw"></i>Menos de 2.5 · ${100-o25}%</span></div></div>`;
+}
+function x3HTML(items){
+  const mx = Math.max(...items.map(x=>x[1]));
+  return `<div class="x3 n${items.length}">${items.map(([l,v])=>`<div class="${v===mx?'fav':''}"><small>${escA(l)}</small><b>${v}%</b></div>`).join('')}</div>`;
+}
+function formDots(team){
+  const lm = team && team.lastMatches; if(!lm || !lm.length) return '';
+  return `<div class="fdots">${lm.slice(0,5).reverse().map(m=>{ const o = m.outcome==='W'?'G':m.outcome==='L'?'P':'E'; return `<span class="fd ${o}">${o}</span>`; }).join('')}</div>`;
+}
+function confBars(p){ const n = p>=80?4:p>=70?3:p>=60?2:1; return `<span class="cbars" aria-label="confianza ${n} de 4">${[1,2,3,4].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</span>`; }
+function pickChip(k){ return `<span class="cp-chip"><i style="background:${lvlC(k.prob)}"></i><span class="cp-l">${k.label}</span>${confBars(k.prob)}<b>${k.prob}%</b>${k.prob>0?`<em>mín ${(100/k.prob).toFixed(2)}</em>`:''}</span>`; }
 function cardPick(league, f){
   if(!PREM()) return abLockBtn('Mercados y mejor opción · Premium');
   let k = null; try{ const pk = matchPicks(league, f); k = pk && pk.picks && pk.picks[0]; }catch(e){}
-  return `<div class="cpick">${k ? `<span class="cp-chip"><i style="background:${lvlC(k.prob)}"></i>${k.label} · <b>${k.prob}%</b></span>` : `<span class="cp-none">Sin opción clara</span>`}<span class="cp-more">Ver mercados ›</span></div>`;
+  return `<div class="cpick">${k ? pickChip(k) : `<span class="cp-none">Sin opción clara</span>`}<span class="cp-more">Ver ›</span></div>`;
 }
 function PREM(){ return !!(window.AB && AB.premium); }
 function abPay(){ if(typeof window.abPayOpen==='function') abPayOpen(); }
@@ -3577,8 +3638,7 @@ function usRenderMatches(){
     return `<div class="match-card" onclick="usOpen('${sp}','${g.id}')">
       <div class="match-meta"><span><i class="lg-dot" style="background:${US[sp].color}"></i>${US[sp].name}${tag?' · '+tag:''}</span><span>${f.date} · hora ${TZN}${fmStar(g.h.name,g.a.name,isoDateOnlyEcuador(g.d,0))}</span></div>
       ${usTeamRow(g, mid)}
-      <div class="mini1x2"><span style="width:${pH}%; background:var(--over);"></span><span style="width:${pA}%; background:var(--accent);"></span></div>
-      <div class="mini1x2-labels"><span>${g.h.name} ${pH}%</span><span>${g.a.name} ${pA}%</span></div>
+      ${x3HTML([[nbaNick(g.h.name),pH],[nbaNick(g.a.name),pA]])}
       ${abCompact() ? usCardPick(g, m, proj) : `<div class="lv-stats" style="justify-content:center;margin-top:8px;"><span>${proj}${m.est?' (est.)':''}</span></div>${plStarsLine(sp,g)}`}
     </div>`;
   }).join('') + `<div class="foot-note">Probabilidades del modelo con los promedios reales de cada equipo en la temporada (ESPN). No usan cuotas ni consideran lesiones${sp==='mlb'?' ni lanzadores abridores':''}. "(est.)" = pocos partidos jugados o pretemporada. No garantizan el resultado.</div>`;
@@ -4962,6 +5022,24 @@ function pzLoop(ts){
   }
   pzRAF = requestAnimationFrame(pzLoop);
 }
+// v79 · probabilidad de victoria minuto a minuto: se guarda cada actualización del partido (y el pronóstico de antes del inicio)
+function ldhGet(id){ return LS.get('ab_ldh_'+id, null); }
+function ldhStart(id, f0){ let d = ldhGet(id); if(!d){ try{ const q = f0(); d = {t:Date.now(), p:[[0, q.w, q.d, q.l]]}; LS.set('ab_ldh_'+id, d); }catch(e){ return null; } } return d; }
+function ldhChart(id, min, p, d0, hn, an){
+  const d = ldhGet(id) || d0; if(!d || min==null) return '';
+  const mm = Math.max(0, Math.min(120, +min||0)), last = d.p[d.p.length-1];
+  if(!last || last[0] !== mm || Math.abs(last[1]-p.w)>.005 || Math.abs(last[3]-p.l)>.005){ if(last && last[0]===mm) d.p.pop(); d.p.push([mm, p.w, p.d, p.l]); if(d.p.length>240) d.p.splice(1, d.p.length-240); LS.set('ab_ldh_'+id, d); }
+  const W = 320, Hh = 110, X = v => (v/95*W).toFixed(1), Y = v => (Hh - v*Hh).toFixed(1);
+  const path = k => d.p.map((r,i)=>(i?'L':'M')+X(Math.min(95,r[0]))+' '+Y(r[k])).join(' ');
+  const grid = [0,.25,.5,.75,1].map(v=>`<line x1="0" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-width="1"/>`).join('') + `<line x1="${X(45)}" x2="${X(45)}" y1="0" y2="${Hh}" stroke="var(--line)" stroke-dasharray="3 3"/>`;
+  return `<div class="ldh"><div class="ldh-t">Probabilidad de victoria en el partido</div>
+    <svg viewBox="-2 -4 ${W+4} ${Hh+8}" width="100%" preserveAspectRatio="none" style="height:130px">${grid}
+      <path d="${path(2)}" fill="none" stroke="var(--ink-dim)" stroke-width="1.6" stroke-dasharray="4 3"/>
+      <path d="${path(1)}" fill="none" stroke="var(--home)" stroke-width="2.6" stroke-linejoin="round"/>
+      <path d="${path(3)}" fill="none" stroke="var(--away)" stroke-width="2.6" stroke-linejoin="round"/></svg>
+    <div class="ldh-x"><span>0'</span><span>45'</span><span>90'</span></div>
+    <div class="viz-leg"><span><i class="sw l"></i>${escA(hn)} ${Math.round(p.w*100)}%</span><span><i class="sw" style="background:var(--ink-dim)"></i>Empate ${Math.round(p.d*100)}%</span><span><i class="sw r"></i>${escA(an)} ${Math.round(p.l*100)}%</span></div></div>`;
+}
 function ldModelHTML(m, D){
   const f = ld.kind==='f';
   const bar = (lab,v)=>`<div class="pk-line"><div class="t">${lab}</div><div class="bar-track"><div class="bar-fill ${v>=.5?'strong':''}" style="width:${Math.round(v*100)}%"></div></div><div class="v">${Math.round(v*100)}%</div></div>`;
@@ -4971,7 +5049,9 @@ function ldModelHTML(m, D){
     const H = liveTeam(lg, m.h), A = liveTeam(lg, m.a), s = m.st;
     const gh = D&&D.score&&!isNaN(D.score[0]) ? D.score[0] : m.gh, ga = D&&D.score&&!isNaN(D.score[1]) ? D.score[1] : m.ga;
     const p = liveProject(H.t, A.t, gh, ga, m.min, s?s.rh:0, s?s.ra:0, s), picks = livePicks({...m, gh, ga}, p, H.est||A.est, H, A);
-    return `<div class="prob-card"><h3><span class="dot"></span>Resultado final (modelo)</h3>${bar(m.h,p.w)}${bar('Empate',p.d)}${bar(m.a,p.l)}</div>
+    const p0 = ldhStart(m.id, ()=>liveProject(H.t, A.t, 0, 0, 0, 0, 0, null));
+    return `<div class="prob-card"><h3><span class="dot"></span>Resultado final (modelo)</h3>${bar(m.h,p.w)}${bar('Empate',p.d)}${bar(m.a,p.l)}
+      ${ldhChart(m.id, m.min, p, p0, m.h, m.a)}</div>
       <div class="prob-card"><h3><span class="dot"></span>Mejores opciones ahora</h3>${picks.length ? picks.map(k=>`<div class="pick-row" style="cursor:default"><div class="pick-main"><b>${k.label}</b><small>${k.why}</small></div><div class="pick-pct"><b>${k.prob}%</b>${lvOddTxt(k)}${confBadge(k)}</div></div>`).join('') : '<div class="pl-none" style="padding:6px 0;">Con las estadísticas actuales no hay una opción con cuota razonable (entre ~1.33 y ~1.86). Mejor esperar.</div>'}
       <div class="lv-stats"><span>Goles esperados al final: <b>${p.exp.toFixed(1)}</b></span></div></div>`;
   }
@@ -5232,24 +5312,15 @@ function renderMatches(){
       <div class="teams-row">
         <div class="team">
           ${badgeHTML(homeName,false,'',league.id)}
-          <div class="team-name">${homeName}${abCompact()?'':favStar(homeName)}</div>
+          <div class="team-name">${homeName}${abCompact()?'':favStar(homeName)}</div>${formDots(home)}
         </div>
         <div class="ko"><b>${fmtParts(when, league.utcOffset).time}</b><span>${fmtParts(when, league.utcOffset).date}</span></div>
         <div class="team away">
           ${badgeHTML(awayName,false,'',league.id)}
-          <div class="team-name">${awayName}${abCompact()?'':favStar(awayName)}</div>
+          <div class="team-name">${awayName}${abCompact()?'':favStar(awayName)}</div>${formDots(away)}
         </div>
       </div>
-      <div class="mini1x2">
-        <span style="width:${p.winPct}%; background:var(--over);"></span>
-        <span style="width:${p.drawPct}%; background:var(--draw);"></span>
-        <span style="width:${p.lossPct}%; background:var(--accent);"></span>
-      </div>
-      <div class="mini1x2-labels">
-        <span>${homeName} ${p.winPct}%</span>
-        <span>Emp. ${p.drawPct}%</span>
-        <span>${awayName} ${p.lossPct}%</span>
-      </div>
+      ${x3HTML([['Local',p.winPct],['Empate',p.drawPct],['Visita',p.lossPct]])}
       ${abCompact() ? cardPick(league, f) : PREM() ? (cdTable(league, homeName, awayName, p) || `<div class="quick-probs">
         <div class="ring-item">${ringHTML(p.over25, lvlC(p.over25), 54)}<div class="l">+2.5 goles</div></div>
         <div class="ring-item">${ringHTML(p.btts, lvlC(p.btts), 54)}<div class="l">Ambos anotan</div></div>
@@ -5319,6 +5390,16 @@ async function pbLoad(){ if(PB.S || PB.loading) return; PB.loading = true; try{ 
 function pbSet(hid, aid, h, a){ Object.assign(PB, {kind:'f', hid:String(hid), aid:String(aid), h, a, m:0, t:0, per:'L10', ln:null}); if(OP_WANT && OP_WANT.h===h){ Object.assign(PB, {m:OP_WANT.m, t:OP_WANT.t, ln:OP_WANT.ln}); } OP_WANT = null; if(!PB.S) pbTeams(PB.hid, PB.aid); pbRender(); }
 // v37.4 · lo mismo para NBA, NCAA, MLB y NHL con los calendarios de ESPN (puntos, goles o carreras)
 function pbSetUS(sp, g){ const same = PB.kind==='us' && PB.gid===g.id; Object.assign(PB, {kind:'us', sp, gid:g.id, hid:String(g.h.id), aid:String(g.a.id), h:g.h.name, a:g.a.name}); if(!same) Object.assign(PB, {m:0, t:0, per:'L10', ln:null}); if(OP_WANT && OP_WANT.gid===g.id){ Object.assign(PB, {t:OP_WANT.t, ln:OP_WANT.ln}); OP_WANT = null; } pbRender(); }
+// v79 · cara a cara: promedio de los últimos 10 de cada equipo en barras enfrentadas (un color por equipo)
+function pbCara(){
+  if(!PB.hid || !PB.aid) return '';
+  const A = pbGames(PB.hid).slice(0,10), B = pbGames(PB.aid).slice(0,10); if(A.length<3 || B.length<3) return '';
+  const av = (G, f) => { const v = G.map(g=>f(g.us)).filter(x=>x!=null); return v.length ? v.reduce((s,x)=>s+x,0)/v.length : null; };
+  const rows = [0,1,2,3,4,5].map(i=>PB_M[i]).map(M=>{ const a = av(A, M.f), b = av(B, M.f); if(a==null || b==null || a+b<=0) return '';
+    const t = a+b; return `<div class="dv"><small>${M.k}</small><b>${a.toFixed(1)}</b><div class="dvb"><i class="l" style="width:${(a/t*100).toFixed(0)}%"></i><i class="r" style="width:${(b/t*100).toFixed(0)}%"></i></div><b>${b.toFixed(1)}</b></div>`; }).join('');
+  if(!rows) return '';
+  return `<div class="cara"><div class="cara-h"><span><i class="sw l"></i>${escA(PB.h)}</span><span>Prom. últ. 10</span><span><i class="sw r"></i>${escA(PB.a)}</span></div>${rows}</div>`;
+}
 function pbGames(id){
   const E = pbEv(), out = [];
   for(const [eid, r] of Object.entries(E)){ const home = String(r[2])===id; if(!home && String(r[3])!==id) continue;
@@ -5407,7 +5488,7 @@ function pbSrc(){
 // v42 · tarjetas cortas para todos los deportes y tarjetas de En vivo
 function chipPick(k, more){
   if(!PREM()) return abLockBtn('Mercados y mejor opción · Premium');
-  return `<div class="cpick">${k ? `<span class="cp-chip"><i style="background:${lvlC(k.prob)}"></i>${k.label} · <b>${k.prob}%</b></span>` : `<span class="cp-none">${more||'Sin opción clara'}</span>`}<span class="cp-more">Ver mercados ›</span></div>`;
+  return `<div class="cpick">${k ? pickChip(k) : `<span class="cp-none">${more||'Sin opción clara'}</span>`}<span class="cp-more">Ver ›</span></div>`;
 }
 function usCardPick(g, m, proj){ let k = null; if(g.state==='pre'){ try{ k = (usPicks(g, m)||[]).slice().sort((a,b)=>b.prob-a.prob)[0]; }catch(e){} } return chipPick(k, g.state==='pre' ? proj : (g.state==='in' ? 'En juego' : 'Terminado')); }
 function liveScoreHTML(h, a, lid, gh, ga){ return `<div class="lv-sc2"><div class="t">${crestHTML(h, lid, 34)}<b>${escA(h)}</b></div><div class="sc">${gh} - ${ga}</div><div class="t">${crestHTML(a, lid, 34)}<b>${escA(a)}</b></div></div>`; }
@@ -5494,7 +5575,7 @@ function pbRender0(){
     b += `<div class="pb-bars">${shown.map(g=>{ const ix = mhReg(g.ctx); return `<div class="pb-b${over(g.v)?' ok':''}" onclick="mhOpen(${ix})"><span>${g.v}</span><i style="height:${hgt(g.v)}px;background:${over(g.v)?'var(--over)':'var(--miss)'}"></i></div>`; }).join('')}<div class="pb-ln" style="bottom:${hgt(ln)}px"><em>${ln.toFixed(1)}</em></div></div>` + pbLabs(shown);
   }
   b += `<div class="pb-per">${Object.keys(sets).map(k=>`<button type="button" class="${PB.per===k?'on':''}" onclick="pbPick('p','${k}')">${k}<b>${pct(sets[k])}</b></button>`).join('')}</div>
-    ${PB_NOTE}`;
+    ${PB.kind==='f' ? pbCara() : ''}${PB_NOTE}`;
   el.innerHTML = b;
 }
 // v38 · Estadísticas por jugador: mismo modelo que "Estadísticas por partido", con las estadísticas reales de ESPN de cada jugador en los últimos partidos de su equipo
@@ -5885,6 +5966,7 @@ function openMatch(leagueId, idx){
         <div class="num-tile"><div class="plain-v">${(p.lambdaHome+p.lambdaAway).toFixed(1)}</div><div class="l">Goles esperados</div></div>
       </div>
     </div>
+    ${golesViz(p, homeName, awayName)}
 
     <div class="prob-card">
       <h3><span class="dot"></span>Tarjetas amarillas</h3>

@@ -300,8 +300,7 @@ function tnRenderMatches() {
     return `<div class="match-card" onclick="tnOpen('${m.id}')">
       ${tnMeta(m, f)}
       ${tnRow(m, M, mid)}
-      <div class="mini1x2"><span style="width:${a}%; background:var(--over);"></span><span style="width:${b}%; background:var(--accent);"></span></div>
-      <div class="mini1x2-labels"><span>${escA(m.p[0].short)} ${a}%</span><span>${escA(m.p[1].short)} ${b}%</span></div>
+      ${typeof x3HTML === 'function' ? x3HTML([[m.p[0].short, a], [m.p[1].short, b]]) : ''}
       ${abCompact() ? chipPick(m.state === 'pre' && !M.est ? tnCands(m, M)[0] : null, m.state === 'pre' ? `Juegos esperados ${M.exp.toFixed(1)}` : m.state === 'in' ? 'En juego' : 'Terminado') : ''}<div class="lv-stats" style="justify-content:center;margin-top:8px;${abCompact() ? 'display:none' : ''}"><span>${m.state === 'pre' ? `Juegos esperados: <b>${M.exp.toFixed(1)}</b> · Sets corridos: <b>${tnPc(straight)}%</b>` : 'Probabilidad según el marcador actual'}${M.est ? ' (est.)' : ''}</span></div>
     </div>`;
   }).join('') + `<div class="foot-note">Tenis: probabilidades según el rating Elo de cada jugador (resultados de los últimos 150 días, ESPN); si no tiene Elo, según el ranking ATP/WTA. No considera superficie, lesiones ni cuotas. "(est.)" = jugador sin ranking conocido. No garantizan el resultado.</div>`;
