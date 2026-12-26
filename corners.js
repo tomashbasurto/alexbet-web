@@ -85,10 +85,16 @@ const mean = a => a.length ? a.reduce((s, x) => s + x, 0) / a.length : 0;
   console.log(ligas.slice(0, 8).map(l => `${l.rank}. ${l.nombre} (${l.pais}) ${l.avg}`).join(' | '));
   // v84 · el mismo análisis para faltas, remates totales y remates al arco (mercados.json)
   all.sort((x, y) => x.d < y.d ? -1 : 1);
-  const MK = {fo: {k: 'f', nombre: 'Faltas', L: [22.5, 24.5, 26.5, 28.5]}, sh: {k: 's', nombre: 'Remates totales', L: [24.5, 26.5, 28.5, 30.5]}, so: {k: 't', nombre: 'Remates al arco', L: [7.5, 8.5, 9.5, 10.5]}, ca: {k: 'y', nombre: 'Tarjetas', L: [3.5, 4.5, 5.5, 6.5], z: true}, of: {k: 'o', nombre: 'Fueras de juego', L: [2.5, 3.5, 4.5, 5.5], z: true}, go: {k: 'g', nombre: 'Goles', L: [1.5, 2.5, 3.5, 4.5], z: true, ln: [0.5, 1.5, 2.5, 3.5, 4.5]}};
+  const MK = {fo: {k: 'f', nombre: 'Faltas', L: [22.5, 24.5, 26.5, 28.5]}, sh: {k: 's', nombre: 'Remates totales', L: [24.5, 26.5, 28.5, 30.5]}, so: {k: 't', nombre: 'Remates al arco', L: [7.5, 8.5, 9.5, 10.5]}, ca: {k: 'y', nombre: 'Tarjetas', L: [3.5, 4.5, 5.5, 6.5], z: true, st: r => r[4] == null ? null : r[4] + (r[5] || 0)}, of: {k: 'o', nombre: 'Fueras de juego', L: [2.5, 3.5, 4.5, 5.5], z: true, st: r => r[8]}, go: {k: 'g', nombre: 'Goles', L: [1.5, 2.5, 3.5, 4.5], z: true, ln: [0.5, 1.5, 2.5, 3.5, 4.5]}};
+  let SF = {}; try { SF = JSON.parse(fs.readFileSync('stats-futbol.json', 'utf8')).ev || {}; } catch (e) {}
+  let LGm = {}; try { const t = fs.readFileSync('estadisticas.js', 'utf8').match(/const LG = (\{[^\n]*\});/); LGm = Function('return ' + t[1])(); } catch (e) {}
+  const stG = f => Object.values(SF).map(r => { const lid = r[8] || LGm[r[1]]; if (!lid || !LIGAS[lid] || !Array.isArray(r[6]) || !Array.isArray(r[7])) return null;
+    const x = f(r[6]), y = f(r[7]); if (x == null || y == null || !(r[6][3] || r[7][3])) return null;
+    return {lid, d: new Date(r[0]).toISOString().slice(0, 10), h: {id: String(r[2])}, a: {id: String(r[3])}, hc: x, ac: y}; }).filter(Boolean).sort((a, b) => a.d < b.d ? -1 : 1);
   const M = {upd: Date.now(), nota: 'Estadísticas por partido de ESPN. Ranking: temporada actual, mínimo 40 partidos.'};
   for (const [mk, cfg] of Object.entries(MK)) {
-    const k = cfg.k, G = all.filter(g => g.h[k] != null && g.a[k] != null && (cfg.z ? (g.h.s || 0) + (g.a.s || 0) > 0 : g.h[k] + g.a[k] > 0)).map(g => ({lid: g.lid, d: g.d, h: g.h, a: g.a, hc: g.h[k], ac: g.a[k]}));
+    // tarjetas y fueras de juego no vienen en el calendario de ESPN: salen de stats-futbol.json (resumen de cada partido)
+    const k = cfg.k, G = cfg.st ? stG(cfg.st) : all.filter(g => g.h[k] != null && g.a[k] != null && (cfg.z ? (g.h.s || 0) + (g.a.s || 0) > 0 : g.h[k] + g.a[k] > 0)).map(g => ({lid: g.lid, d: g.d, h: g.h, a: g.a, hc: g.h[k], ac: g.a[k]}));
     // dispersión real dentro de cada liga (varianza / media del total), para que el % salga calibrado
     const rat = []; for (const lid of lids) { const v = G.filter(g => g.lid === lid).map(g => g.hc + g.ac); if (v.length < 60) continue; const m = mean(v), va = mean(v.map(x => (x - m) ** 2)); rat.push(va / m); }
     const disp = rat.length ? +Math.max(1, mean(rat) * 0.85).toFixed(2) : 1.4; // ~15% de la varianza la explica el modelo
