@@ -137,7 +137,8 @@ function leerDoc(x, u) {
     premiumHasta: ms(x.premiumHasta),
     plan: x.plan || 'gratis',
     pendiente: x.pendiente || '',
-    push: x.push || null
+    push: x.push || null,
+    refN: +x.refN || 0
   };
 }
 let quitarEscucha = null;
@@ -294,8 +295,18 @@ function cuentaBox() {
   c.innerHTML = `<div class="row"><span>Cuenta</span><span>${esc(AB.user.email)}</span></div>
     <div class="row"><span>Plan</span><span class="ok">${esc(est)}</span></div>
     <button type="button" class="btn" onclick="abPay()">Ver planes</button>
+    ${AB.uid ? `<div class="ab-inv"><b>🎁 Invita a un amigo</b><span>Si se registra con tu link, los dos reciben <b>7 días de Premium</b>.${AB.user.refN ? ` Ya invitaste a ${AB.user.refN}.` : ''}</span>
+      <button type="button" class="btn primary" onclick="abInvitar()">Compartir mi link</button></div>` : ''}
     <button type="button" class="btn ghost" onclick="abSalir()">Cerrar sesión</button>`;
 }
+// v80 · link de invitación: alexbetpro.web.app/?r=u-xxxxxxxxxx (el servidor premia a los dos cada hora)
+window.abInvitar = async () => {
+  if (!AB.uid) return;
+  const url = 'https://alexbetpro.web.app/?r=u-' + AB.uid.slice(0, 10).toLowerCase();
+  const txt = `Te regalo 7 días de Premium en AlexBet: pronósticos, estadísticas y sugerencias de fútbol, NBA y más. Regístrate con mi link 👉 ${url}`;
+  try { if (navigator.share) { await navigator.share({text: txt, url}); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(txt); if (typeof window.alToast === 'function') window.alToast({title: 'Link copiado', body: 'Pégalo en WhatsApp o donde quieras.'}); } catch (e) { window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank'); }
+};
 
 // ---------- Planes y pago ----------
 // v39: dos pasos — 1) Elige tu plan (Gratis / Premium mensual o anual)  2) Paga y envía el comprobante

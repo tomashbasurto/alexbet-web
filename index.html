@@ -677,6 +677,8 @@ main{ padding-bottom:calc(96px + env(safe-area-inset-bottom,0px)); }
 .more-it{ display:flex; flex-direction:column; align-items:flex-start; gap:2px; width:100%; min-height:56px; margin-top:8px; padding:10px 14px; border-radius:12px; border:1px solid var(--line); background:var(--surface-2); color:var(--ink); text-align:left; font-family:var(--font-body); cursor:pointer; }
 .more-it b{ font-size:14.5px; } .more-it small{ font-size:12px; color:var(--ink-dim); }
 .mi-ic::before{ content:attr(data-ic); display:inline-grid; place-items:center; width:20px; height:20px; border-radius:6px; background:var(--accent-dim); color:var(--accent); font:800 12px Inter, sans-serif; margin-right:8px; vertical-align:-3px; } /* v51: ícono en todas las opciones de Más */
+.ab-inv{ display:flex; flex-direction:column; gap:6px; margin:12px 0; padding:12px; border-radius:12px; background:linear-gradient(135deg,rgba(255,196,57,.14),rgba(0,230,118,.10)); border:1px solid rgba(255,196,57,.35); }
+.ab-inv span{ font-size:13px; opacity:.9; line-height:1.4; } .ab-inv .btn{ margin-top:4px; }
 .more-ref{ flex-direction:row; align-items:center; gap:12px; flex-wrap:wrap; }
 .more-ref svg{ flex:none; } .more-ref b{ flex:1; } .more-ref small{ width:100%; padding-left:31px; margin-top:-4px; }
 .cpick{ display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:10px; }
@@ -899,6 +901,16 @@ details.bt-bk > summary{ list-style:none; cursor:pointer; } details.bt-bk > summ
 .qp .l, .va-c small, .pb-lab div, .pj-chip small, .nb-lc small, .crn-ln .nb-lc small{ font-size:10.5px; }
 .pk-line .t small, .ring-item .l, .bar1x2-labels .l, .cd-r small, .pb-b span, .op-pc small, .mh-main small, .cb-big small, .lvl-key, .nb-tabs button small, .nb-hd{ font-size:11.5px; }
 .bo-row small{ font-size:11.5px; line-height:1.35; }
+
+.ln-g{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:6px; } .ln-col b{ display:block; font-size:13px; margin-bottom:4px; }
+.ln-col span{ display:block; font-size:12.5px; padding:3px 0; border-bottom:1px solid var(--line); } .ln-col i{ font-style:normal; display:inline-block; width:30px; color:var(--ink-dim); font-size:11px; }
+.ln-w{ font-size:12.5px; color:#facc15; background:rgba(250,204,21,.08); border:1px solid rgba(250,204,21,.3); border-radius:10px; padding:6px 10px; margin:4px 0; }
+
+.lv-press{ margin:8px 0 2px; font-size:12.5px; padding:6px 10px; border-radius:10px; background:rgba(251,146,60,.12); border:1px solid rgba(251,146,60,.4); color:#fdba74; }
+.lv-press b{ color:#fff; }
+
+.lg-badges{ display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; } .lg-badges span{ font-size:12px; padding:4px 9px; border-radius:999px; border:1px solid var(--line); color:var(--ink-dim); opacity:.55; }
+.lg-badges span.on{ opacity:1; color:var(--ink); border-color:color-mix(in srgb, var(--accent) 60%, transparent); background:color-mix(in srgb, var(--accent) 10%, transparent); }
 /* v79 · diseño: casillas de probabilidad, racha y confianza */
 .x3{ display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:12px; } .x3.n2{ grid-template-columns:1fr 1fr; }
 .x3 > div{ background:rgba(255,255,255,.035); border:1px solid var(--line); border-radius:12px; text-align:center; padding:6px 4px 7px; min-width:0; }
@@ -1015,6 +1027,7 @@ details.bt-bk > summary{ list-style:none; cursor:pointer; } details.bt-bk > summ
 
 <script>
 // v50 · de dónde llegó el usuario (solo la primera vez): ?r= de la publicación, o la página de origen. premium.js lo guarda en su cuenta.
+try{ const q0 = new URLSearchParams(location.search).get('r')||''; if(/^u-[a-z0-9]{4,10}$/i.test(q0) && !localStorage.getItem('ab_cuenta')) localStorage.removeItem('ab_ref'); }catch(e){}
 try{ if(localStorage.getItem('ab_ref')==null){ const q = new URLSearchParams(location.search), rf = document.referrer || '', viejo = Object.keys(localStorage).some(k=>/^ab_/.test(k));
   const r0 = (q.get('r') || q.get('ref') || q.get('utm_source') || '').toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,24);
   const r = r0 || (viejo ? 'antiguo' : /facebook|fb\.com/.test(rf) ? 'fb' : /instagram/.test(rf) ? 'ig' : /google\./.test(rf) ? 'google' : /whatsapp|wa\.me/.test(rf) ? 'wa' : /tiktok/.test(rf) ? 'tiktok' : 'directo');
@@ -2630,7 +2643,8 @@ async function liveFetch(){
       const get=(t,n)=>{ const it=(t.statistics||[]).find(s=>s.name===n); if(!it) return null; const v=parseFloat(it.displayValue!=null?it.displayValue:it.value); return isNaN(v)?null:v; };
       const H=teams.find(t=>t.homeAway==='home')||teams[0], A=teams.find(t=>t.homeAway==='away')||teams[1];
       m.st = {yh:get(H,'yellowCards'), ya:get(A,'yellowCards'), rh:get(H,'redCards')||0, ra:get(A,'redCards')||0,
-              ch:get(H,'wonCorners'), ca:get(A,'wonCorners'), sh:get(H,'shotsOnTarget'), sa:get(A,'shotsOnTarget'), fh:get(H,'foulsCommitted'), fa:get(A,'foulsCommitted')};
+              ch:get(H,'wonCorners'), ca:get(A,'wonCorners'), sh:get(H,'shotsOnTarget'), sa:get(A,'shotsOnTarget'), fh:get(H,'foulsCommitted'), fa:get(A,'foulsCommitted'), th:get(H,'totalShots'), ta:get(A,'totalShots')};
+      lvPress(m);
     }catch(e){}
   }));
   list.sort((a,b)=>b.min-a.min);
@@ -2684,6 +2698,7 @@ function renderLive(){
     return `<div class="match-card" onclick="ldOpen('f', ${liveData.list.indexOf(m)})">
       <div class="match-meta"><span><i class="lg-dot" style="background:${m.color}"></i>${m.lname}</span><span class="lv-min"><i></i>${m.label}${fmStar(m.h,m.a)}</span></div>
       ${liveScoreHTML(m.h, m.a, m.lid, m.gh, m.ga)}
+      ${m.press ? `<div class="lv-press">🔥 Presión de <b>${escA(m.press.team)}</b>: ${pressTxt(m.press)}</div>` : ''}
       ${stats.length?`<div class="lv-stats">${stats.join('<span style="opacity:.4">·</span>')}</div>`:''}
       ${body}
       ${est?`<div class="foot-note" style="margin:8px 0 0;">(est.) Faltan datos reales de alguno de los equipos: el pronóstico usa promedios estimados.</div>`:''}
@@ -4187,13 +4202,29 @@ function alDot(){
   if(e) e.textContent = n ? ' ('+n+')' : '';
   const m = document.getElementById('alCountMore'); if(m) m.innerHTML = n ? '<i class="tb-dot"></i>' : '';
 }
+// v80 · presión en vivo: compara remates y córners con los de hace ~10 minutos (lo que la app ya vio de ese partido)
+function lvPress(m){
+  const s = m.st; if(!s || m.min==null) return; const k = 'ab_lvp_'+m.id, d = LS.get(k, []);
+  const row = [+m.min, s.th!=null?s.th:(s.sh||0)*2, s.ta!=null?s.ta:(s.sa||0)*2, s.ch||0, s.ca||0];
+  if(!d.length || d[d.length-1][0] !== row[0]){ d.push(row); if(d.length>40) d.splice(0, d.length-40); LS.set(k, d); }
+  const ref = d.filter(r=>r[0] <= row[0]-8).pop() || (d[0] && row[0]-d[0][0] >= 6 ? d[0] : null); m.press = null; if(!ref) return;
+  const span = row[0]-ref[0], P = (iS, iC) => ({dS: row[iS]-ref[iS], dC: row[iC]-ref[iC]}), A = P(1,3), B = P(2,4);
+  const hot = x => x.dS>=4 || x.dC>=3 || (x.dS>=3 && x.dC>=2), sc = x => x.dS + x.dC*1.5;
+  const t = hot(A) && (!hot(B) || sc(A)>=sc(B)) ? 'h' : hot(B) ? 'a' : null;
+  if(t) m.press = {t, team: t==='h'?m.h:m.a, ...(t==='h'?A:B), span};
+}
+function pressTxt(p){ return `${p.dS} remate${p.dS===1?'':'s'}${p.dC?` y ${p.dC} córner${p.dC===1?'':'s'}`:''} en ${p.span}'`; }
+function alPress(cfg){
+  if(!(cfg.corners || cfg.pace)) return [];
+  return (liveData.list||[]).filter(m=>m.press).map(m=>({id:'press|'+m.id+'|'+Math.floor(m.min/15), type:'movido', title:`🔥 Presión de ${m.press.team}`, body:`${m.h} ${m.gh}-${m.ga} ${m.a} · ${m.label}\n${m.press.team}: ${pressTxt(m.press)}. Más córners y goles probables.`}));
+}
 async function alTick(manual){
   const cfg = alCfg(); if(!cfg.on && !manual) return;
   if(AL.busy) return; AL.busy = true;
   try{
     await liveFetch();
     if(cfg.pace){ await usLiveFetch('nba'); await usLiveFetch('mlb'); }
-    let found = alLive(cfg).concat(alUs(cfg)).concat(await alLineups(cfg)).concat(alFav(cfg));
+    let found = alLive(cfg).concat(alUs(cfg)).concat(await alLineups(cfg)).concat(alFav(cfg)).concat(alPress(cfg));
     const seen = LS.get('ab_al_seen', {}), now = Date.now(); let n = 0;
     Object.keys(seen).forEach(k=>{ if(now-seen[k] > 12*3600e3) delete seen[k]; });
     for(const a of found){ if(seen[a.id]) continue; seen[a.id] = now; n++; await alNotify(a); }
@@ -4496,18 +4527,42 @@ function btSlipOdds(i,v){ const s = LS.get('ab_slip',[]); if(!s[i]) return; s[i]
 function btSlipTotal(){ const s = LS.get('ab_slip',[]); const all = s.length && s.every(l=>l.odds>1); const man = pkDec((document.getElementById('btSlipO')||{}).value); return all ? s.reduce((a,l)=>a*l.odds,1) : man; }
 function btSlipCalc(){
   const s = LS.get('ab_slip',[]), box = document.getElementById('btSlipRes'); if(!box) return;
-  const pj = s.reduce((a,l)=>a*l.prob/100,1), o = btSlipTotal(), same = new Set(s.map(l=>pkKey(l))).size < s.length;
+  const J = slipJoint(s), pj = J.p, o = btSlipTotal(), same = J.rest;
   const st = parseFloat((document.getElementById('btSlipS')||{}).value)||0;
   box.innerHTML = `<div class="lv-stats"><span>Probabilidad conjunta: <b>${(pj*100).toFixed(1)}%</b></span><span>Cuota mínima justa: <b>${(1/pj).toFixed(2)}</b></span></div>` +
     (o ? `<div class="lv-stats"><span>Cuota total: <b>${o.toFixed(2)}</b></span><span>Valor esperado: <b>${((pj*o-1)*100>=0?'+':'')}${((pj*o-1)*100).toFixed(1)}%</b></span>${st?`<span>Si gana: <b>+$${(st*(o-1)).toFixed(2)}</b></span>`:''}</div>` : `<div class="al-st">Escribe la cuota total de tu casa para ver el valor esperado.</div>`) +
-    (same ? `<div class="al-st" style="color:#facc15">Hay selecciones del mismo partido: están relacionadas y la probabilidad real conjunta no es el producto.</div>` : '') +
+    (J.used ? `<div class="al-st" style="color:var(--over)">Las selecciones del mismo partido se calcularon juntas con la tabla de marcadores (están relacionadas).</div>` : '') +
+    (same ? `<div class="al-st" style="color:#facc15">Hay selecciones del mismo partido que no se pueden calcular juntas (córners, tarjetas o jugadores): la probabilidad real puede ser distinta al producto.</div>` : '') +
     (pj<.35 || s.length>=4 ? `<div class="al-st" style="color:#ff6b6b"><b>Combinada de riesgo alto.</b> Probabilidad real de ganar: ${(pj*100).toFixed(0)}% (de cada 10 así, ganas ~${Math.max(0,Math.round(pj*10))}). Lo prudente: máximo 3 selecciones y que la conjunta pase del 40%.</div>` : '') +
     (s.length>=6 ? `<div class="al-st" style="color:#ff6b6b">Con ${s.length} selecciones casi siempre se pierde alguna: una sola que falle tumba toda la combinada.</div>` : '');
+}
+// v80 · armador de combinadas: si hay varias piernas de goles/resultado del MISMO partido de fútbol, la probabilidad conjunta
+// se calcula con la tabla de marcadores del modelo (están relacionadas: "Gana X" y "Más de 2.5" no son independientes)
+function legPred(lb, h, a){
+  let m = /^(Más|Menos) de (\d+(?:\.5)?) goles$/.exec(lb); if(m){ const L = +m[2]; return m[1]==='Más' ? (i,j)=>i+j>L : (i,j)=>i+j<L; }
+  if(lb==='Ambos equipos anotan') return (i,j)=>i>0 && j>0; if(lb==='Ambos NO anotan') return (i,j)=>!(i>0 && j>0);
+  if(lb===`${h} o empate`) return (i,j)=>i>=j; if(lb===`Empate o ${a}`) return (i,j)=>i<=j; if(lb===`Gana ${h}`) return (i,j)=>i>j; if(lb===`Gana ${a}`) return (i,j)=>j>i; if(lb==='Empate') return (i,j)=>i===j;
+  return null;
+}
+function slipJoint(s){
+  const G = {}; s.forEach(l=>{ (G[pkKey(l)] = G[pkKey(l)] || []).push(l); });
+  let p = 1, rest = false, used = false;
+  Object.values(G).forEach(g=>{
+    const prod = g.reduce((a,l)=>a*l.prob/100,1);
+    if(g.length<2){ p *= prod; return; }
+    const l0 = g[0], L = l0.sp==='futbol' && LEAGUES.find(x=>x.id===l0.lid), T = L && L.teams, hT = T && T[l0.h], aT = T && T[l0.a], P = g.map(l=>legPred(l.label, l0.h, l0.a));
+    if(!hT || !aT || P.some(x=>!x)){ p *= prod; rest = true; return; }
+    const pr = project(hT, aT); let all = 0, sum = 0; const ind = P.map(()=>0);
+    for(let i=0;i<=8;i++) for(let j=0;j<=8;j++){ const q = poissonP(i, pr.lambdaHome)*poissonP(j, pr.lambdaAway); sum += q; P.forEach((f,k)=>{ if(f(i,j)) ind[k] += q; }); if(P.every(f=>f(i,j))) all += q; }
+    const raw = all/sum, rawInd = ind.reduce((a,x)=>a*x/sum,1);
+    p *= rawInd>0 ? Math.min(1, prod*raw/rawInd) : prod; used = true;
+  });
+  return {p, rest, used};
 }
 function btSlipSave(){
   const s = LS.get('ab_slip',[]); if(s.length<2){ alToast({title:'Combinada', body:'Agrega al menos 2 selecciones.'}); return; }
   const o = btSlipTotal(); if(!o){ alToast({title:'Falta la cuota', body:'Escribe la cuota total de la combinada.'}); return; }
-  const st = parseFloat(document.getElementById('btSlipS').value)||0, bets = LS.get('ab_bets',[]), pj = s.reduce((a,l)=>a*l.prob/100,1);
+  const st = parseFloat(document.getElementById('btSlipS').value)||0, bets = LS.get('ab_bets',[]), pj = slipJoint(s).p;
   bets.unshift({id:Date.now(), t:Date.now(), sp:s[0].sp, label:`Combinada de ${s.length}`, h:'', a:'', prob:Math.round(pj*100), odds:o, stake:st, status:'p', legs:s.map(l=>({...l, res:null})), ts:Math.max(...s.map(l=>l.ts))});
   LS.set('ab_bets',bets.slice(0,400)); LS.set('ab_slip',[]); btCount(); btView(); alToast({title:'Combinada registrada', body:`Cuota ${o.toFixed(2)}${st?' · $'+st:''}.`});
 }
@@ -4531,6 +4586,39 @@ function btMoneyHTML(){
     <div class="lv-h">Por semana</div>${Object.keys(W).sort().reverse().slice(0,8).map(k=>row(wTxt(k), W[k])).join('')}
     <div class="lv-h">Por deporte</div>${Object.entries(S).sort((a,b)=>b[1].n-a[1].n).map(([k,g])=>row(SPN[k]||k, g)).join('')}
     <div class="al-st">Solo cuentan las jugadas ganadas o perdidas en las que pusiste monto. El % es la ganancia sobre lo apostado.</div></div>`;
+}
+// v80 · tu banca en el tiempo, tu acierto por mercado y tus logros (con tus propias jugadas resueltas)
+function btDone(){ return LS.get('ab_bets',[]).filter(b=>b.status==='w'||b.status==='l').sort((a,b)=>(a.ts||a.t)-(b.ts||b.t)); }
+function btBankHTML(bank){
+  const B = btDone().filter(b=>b.stake>0); if(B.length<2) return '';
+  let v = bank||0; const pts = [[0, v]]; B.forEach((b,i)=>{ v += b.status==='w' ? b.stake*(b.odds-1) : -b.stake; pts.push([i+1, v]); });
+  const W = 320, H = 120, mn = Math.min(...pts.map(p=>p[1])), mx = Math.max(...pts.map(p=>p[1])), rg = (mx-mn)||1;
+  const X = i => (i/(pts.length-1)*W).toFixed(1), Y = y => (H - (y-mn)/rg*H).toFixed(1), up = v >= (bank||0);
+  const d = pts.map((p,i)=>(i?'L':'M')+X(p[0])+' '+Y(p[1])).join(' ');
+  return `<div class="prob-card"><h3><span class="dot"></span>${bank?'Tu banca':'Tu ganancia acumulada'}</h3>
+    <svg viewBox="-2 -6 ${W+4} ${H+12}" width="100%" preserveAspectRatio="none" style="height:140px">
+      <line x1="0" x2="${W}" y1="${Y(bank||0)}" y2="${Y(bank||0)}" stroke="var(--line)" stroke-dasharray="4 4"/>
+      <path d="${d} L${W} ${H} L0 ${H} Z" fill="${up?'rgba(52,211,153,.12)':'rgba(248,113,113,.12)'}"/>
+      <path d="${d}" fill="none" stroke="${up?'#34d399':'#f87171'}" stroke-width="2.6" stroke-linejoin="round"/></svg>
+    <div class="viz-leg"><span>Inicio <b>$${(bank||0).toFixed(2)}</b></span><span>Ahora <b style="color:${up?'#34d399':'#f87171'}">$${v.toFixed(2)}</b></span><span>${B.length} jugadas con monto</span></div></div>`;
+}
+function btMktHTML(){
+  const B = btDone(); if(B.length<3) return '';
+  const g = {}; B.forEach(b=>{ const k = b.legs ? 'Combinadas' : (BT_CAT[b.cat] || (b.cat==='tot' && /\+|Pts|Reb|Ast/.test(b.label) ? 'Jugadores' : b.cat) || 'Otros'); const x = g[k] = g[k] || {n:0,w:0,net:0,st:0}; x.n++; if(b.status==='w') x.w++; if(b.stake){ x.st += b.stake; x.net += b.status==='w' ? b.stake*(b.odds-1) : -b.stake; } });
+  const rows = Object.entries(g).sort((a,b)=>b[1].n-a[1].n).map(([k,x])=>{ const hit = Math.round(x.w/x.n*100);
+    return `<div class="pk-line"><div class="t">${escA(k)}<small>${x.w} de ${x.n}${x.st?` · ${x.net>=0?'+':'-'}$${Math.abs(x.net).toFixed(2)}`:''}</small></div><div class="bar-track"><div class="bar-fill" style="width:${hit}%;background:${hit>=60?'#34d399':hit>=45?'#f5b942':'#f87171'}"></div></div><div class="v">${hit}%</div></div>`; }).join('');
+  return `<div class="prob-card"><h3><span class="dot"></span>Dónde te va mejor</h3>${rows}<div class="al-st">Tus jugadas resueltas por tipo de mercado. Juega más de lo que te funciona.</div></div>`;
+}
+function btLogrosHTML(){
+  const B = btDone(); if(!B.length) return '';
+  let cur = 0; for(let i=B.length-1;i>=0 && B[i].status==='w';i--) cur++;
+  let best = 0, run = 0; B.forEach(b=>{ run = b.status==='w' ? run+1 : 0; best = Math.max(best, run); });
+  const st = btStats(), val = B.filter(b=>b.odds && b.prob && b.prob/100*b.odds > 1.02).length;
+  const L = [['🎯','Primera ganada', B.some(b=>b.status==='w')], ['🔥','Racha de 3', best>=3], ['⚡','Racha de 5', best>=5], ['📒','10 jugadas', B.length>=10], ['🏆','50 jugadas', B.length>=50],
+    ['💎','10 jugadas con valor', val>=10], ['📈','En ganancia (20+ jugadas)', B.length>=20 && st.net>0]];
+  return `<div class="prob-card"><h3><span class="dot"></span>Tu racha</h3>
+    <div class="mh-grid"><div><b style="color:${cur?'#34d399':'var(--ink)'}">${cur}</b><small>Ganadas seguidas</small></div><div><b>${best}</b><small>Mejor racha</small></div><div><b>${L.filter(x=>x[2]).length}/${L.length}</b><small>Logros</small></div></div>
+    <div class="lg-badges">${L.map(([i,t,ok])=>`<span class="${ok?'on':''}">${i} ${t}</span>`).join('')}</div></div>`;
 }
 function btModelHTML(){
   const P = Object.values(LS.get('ab_preds',{})), R = P.filter(p=>p.res===0||p.res===1), tot = P.length;
@@ -4565,7 +4653,7 @@ function btView(){
     <div class="mh-grid"><div><b>${st.n}</b><small>Resueltas</small></div><div><b>${st.hit==null?'-':st.hit.toFixed(0)+'%'}</b><small>Acierto</small></div><div><b style="color:${st.net>=0?'var(--over)':'#ff6b6b'}">${st.net>=0?'+':''}$${st.net.toFixed(2)}</b><small>Ganancia neta</small></div><div><b>${st.roi==null?'-':st.roi.toFixed(0)+'%'}</b><small>Retorno (ROI)</small></div></div>
     <div class="pk-form" style="margin-top:8px"><label>Tu banca inicial ($) · para sugerir montos</label><input id="btBank" inputmode="decimal" value="${bank||''}" placeholder="ej. 100" onchange="LS.set('ab_bank',parseFloat(this.value)||0);btView()"></div>
     ${bank?`<div class="lv-stats"><span>Banca actual: <b>$${(bank+st.net).toFixed(2)}</b></span><span>Pendientes: <b>${st.pend}</b></span></div>`:`<div class="lv-stats"><span>Pendientes: <b>${st.pend}</b></span></div>`}
-    <div class="row" style="gap:8px;"><button class="btn" style="flex:1;margin:6px 0" onclick="pkSweep()">${PK.busy?'Buscando…':'Actualizar resultados'}</button></div><div class="al-st">${PK.msg||''}</div></div>` + btMoneyHTML();
+    <div class="row" style="gap:8px;"><button class="btn" style="flex:1;margin:6px 0" onclick="pkSweep()">${PK.busy?'Buscando…':'Actualizar resultados'}</button></div><div class="al-st">${PK.msg||''}</div></div>` + btLogrosHTML() + btBankHTML(bank) + btMktHTML() + btMoneyHTML();
   if(S.length){
     h += `<div class="prob-card"><h3><span class="dot"></span>Combinada en armado</h3>` + S.map((l,i)=>`<div class="pick-row" style="cursor:default"><div class="pick-main"><b>${escA(l.label)}</b><small>${escA(l.h)} vs ${escA(l.a)} · modelo ${l.prob}%</small></div><input class="pk-mini" inputmode="text" placeholder="cuota" value="${l.odds||''}" onchange="btSlipOdds(${i},this.value)" oninput="btSlipOdds(${i},this.value)"><button class="pk-add" onclick="btSlipDel(${i})">✕</button></div>`).join('') +
       `<div class="pk-form" style="margin-top:6px"><label>Cuota total (si no pusiste la de cada una)</label><input id="btSlipO" inputmode="text" placeholder="ej. 3.40" oninput="btSlipCalc()"><label>Monto ($)</label><input id="btSlipS" inputmode="decimal" oninput="btSlipCalc()"></div><div id="btSlipRes"></div>
@@ -5050,7 +5138,7 @@ function ldModelHTML(m, D){
     const gh = D&&D.score&&!isNaN(D.score[0]) ? D.score[0] : m.gh, ga = D&&D.score&&!isNaN(D.score[1]) ? D.score[1] : m.ga;
     const p = liveProject(H.t, A.t, gh, ga, m.min, s?s.rh:0, s?s.ra:0, s), picks = livePicks({...m, gh, ga}, p, H.est||A.est, H, A);
     const p0 = ldhStart(m.id, ()=>liveProject(H.t, A.t, 0, 0, 0, 0, 0, null));
-    return `<div class="prob-card"><h3><span class="dot"></span>Resultado final (modelo)</h3>${bar(m.h,p.w)}${bar('Empate',p.d)}${bar(m.a,p.l)}
+    return `${m.press ? `<div class="lv-press" style="margin:0 0 10px">🔥 Presión de <b>${escA(m.press.team)}</b>: ${pressTxt(m.press)}. Más córners y goles probables.</div>` : ''}<div class="prob-card"><h3><span class="dot"></span>Resultado final (modelo)</h3>${bar(m.h,p.w)}${bar('Empate',p.d)}${bar(m.a,p.l)}
       ${ldhChart(m.id, m.min, p, p0, m.h, m.a)}</div>
       <div class="prob-card"><h3><span class="dot"></span>Mejores opciones ahora</h3>${picks.length ? picks.map(k=>`<div class="pick-row" style="cursor:default"><div class="pick-main"><b>${k.label}</b><small>${k.why}</small></div><div class="pick-pct"><b>${k.prob}%</b>${lvOddTxt(k)}${confBadge(k)}</div></div>`).join('') : '<div class="pl-none" style="padding:6px 0;">Con las estadísticas actuales no hay una opción con cuota razonable (entre ~1.33 y ~1.86). Mejor esperar.</div>'}
       <div class="lv-stats"><span>Goles esperados al final: <b>${p.exp.toFixed(1)}</b></span></div></div>`;
@@ -5349,6 +5437,23 @@ function h2hFutLocal(h, a){
       if((sameTeam(f.h,h) && sameTeam(f.a,a)) || (sameTeam(f.h,a) && sameTeam(f.a,h))) out.push({fid:f.i, date:String(f.d).slice(0,10), h:f.h, a:f.a, gh:f.g[0], ga:f.g[1], lid:sl.id, lname:sl.name}); }); });
   return out;
 }
+// v80 · alineaciones confirmadas (ESPN las publica ~1 h antes): muestra los 11 y avisa si un goleador del equipo no es titular
+function lnupSet(j, league, h, a, when){
+  const el = document.getElementById('lnBox'); if(!el) return;
+  const R = (j && j.rosters) || [], ts = (typeof pkTs==='function' ? pkTs(when, league.utcOffset) : Date.parse(when)), soon = ts - Date.now() < 3*3600e3 && ts - Date.now() > -2*3600e3;
+  const xi = r => (r && r.roster || []).filter(x=>x.starter).map(x=>({n:(x.athlete&&(x.athlete.shortName||x.athlete.displayName))||'', f:(x.athlete&&x.athlete.displayName)||'', pos:(x.position&&x.position.abbreviation)||''}));
+  const tm = (x, me, other) => { const n = normName(x), N = normName(me); return n && n===N || (sameTeam(x, me) && !sameTeam(x, other)); };
+  const side = (name, other, ha) => R.find(r=>r.homeAway===ha) || R.find(r=>r.team && tm(r.team.displayName, name, other)) || null;
+  const H = xi(side(h, a, 'home')), A = xi(side(a, h, 'away'));
+  if(H.length<11 && A.length<11){ if(soon){ el.style.display = ''; el.innerHTML = `<h3><span class="dot"></span>Alineaciones</h3><div class="pl-none">Todavía no salen. ESPN las publica más o menos 1 hora antes; vuelve a abrir el partido.</div>`; } return; }
+  const sc = (LS.get('ab_sc_'+league.id, null) || {}).list || [];
+  const nk = s => String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  const miss = (team, X, other) => sc.filter(p=>tm(p.t, team, other) && p.g>=3).filter(p=>!X.some(x=>nk(x.f)===nk(p.p) || nk(p.p).endsWith(nk(x.f.split(' ').pop())))).slice(0,3);
+  const col = (team, X) => `<div class="ln-col"><b>${escA(team)}</b>${X.length?X.map(x=>`<span><i>${escA(x.pos)}</i>${escA(x.n)}</span>`).join(''):'<span class="pl-none">Sin datos</span>'}</div>`;
+  const warn = [...miss(h, H, a).map(p=>[h,p]), ...miss(a, A, h).map(p=>[a,p])].map(([t,p])=>`<div class="ln-w">⚠ <b>${escA(p.p)}</b> (${p.g} goles) no es titular en ${escA(t)}</div>`).join('');
+  el.style.display = ''; el.innerHTML = `<h3><span class="dot"></span>Alineaciones confirmadas</h3>${warn}<div class="ln-g">${col(h,H)}${col(a,A)}</div>
+    <div class="al-st">Si falta un goleador o un titular importante, el pronóstico de goles de ese equipo puede ser menor que el del modelo.</div>`;
+}
 async function h2hFutInit(league, h, a, when){
   const k = league.id+'|'+h+'|'+a; H2F = {key:k, list:h2hFutLocal(h, a), loading:true, h, a, lid:league.id}; h2hFutRender();
   const slug = (SRC[league.id]||{}).espn;
@@ -5362,6 +5467,7 @@ async function h2hFutInit(league, h, a, when){
         if(hc && ac && hc.team && ac.team){
           const hid = String(hc.team.id), aid = String(ac.team.id), hn0 = hc.team.displayName, an0 = ac.team.displayName;
           if(H2F.key===k) pbSet(hid, aid, h, a);
+          if(H2F.key===k) lnupSet(j, league, h, a, when);
           const base = `${ESPN_BASE}/${slug}/teams/${hid}/schedule`, y = new Date().getUTCFullYear();
           const res = await Promise.allSettled([webGet(base), webGet(`${base}?season=${y-1}`), webGet(`${base}?season=${y-2}`)]);
           res.forEach(r=>{ if(r.status!=='fulfilled') return; rcParseSched(r.value, hid).forEach(m=>{ if(m.oppId!==aid || H2F.list.some(x=>x.date===m.date)) return;
@@ -5936,6 +6042,7 @@ function openMatch(leagueId, idx){
     <div class="sec sec-p">
     <div class="prob-card" id="oddBox"></div>
     <div class="prob-card" id="wxBox" style="display:none"></div>
+    <div class="prob-card" id="lnBox" style="display:none"></div>
     <div class="prob-card">
       <h3><span class="dot"></span>Resultado 1X2</h3>
       <div class="bar1x2">
