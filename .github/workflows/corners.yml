@@ -31,7 +31,7 @@ jobs:
         run: |
           git config user.name "alexbet-bot"
           git config user.email "alexbet-bot@users.noreply.github.com"
-          git add corners.json; [ -f fs-cache.json ] && git add fs-cache.json
+          git add corners.json; [ -f mercados.json ] && git add mercados.json; [ -f fs-cache.json ] && git add fs-cache.json
           git diff --staged --quiet && exit 0
           git commit -m "Córners"
           for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done
